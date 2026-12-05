@@ -101,7 +101,7 @@ const HC=[['10:00','13:00'],['14:00','19:00']];
 const DEF={antecedenciaDias:1,maxDias:30,fechados:[],
  agendas:[
   {id:'banho',nome:'Banho e tosquia',usaPeso:true,step:90,email:'marcacoes@centroveterinariolindaavelha.pt',horario:HB},
-  {id:'clinica',nome:'Consultório',usaPeso:false,confirmar:true,step:60,email:'marcacoes@centroveterinariolindaavelha.pt',horario:{1:HC,2:HC,3:HC,4:HC,5:HC,6:[['10:00','14:00']],0:[]}}],
+  {id:'clinica',nome:'Consultas e exames',usaPeso:false,confirmar:true,step:60,email:'marcacoes@centroveterinariolindaavelha.pt',horario:{1:HC,2:HC,3:HC,4:HC,5:HC,6:[['10:00','14:00']],0:[]}}],
  servicos:[{id:'bm',ag:'banho',nome:'Banho e tosquia à máquina'},{id:'bt',ag:'banho',nome:'Banho e tosquia à tesoura'},{id:'bc',ag:'banho',nome:'Banho pelo curto'},{id:'bh',ag:'banho',nome:'Banho pelo comprido com higiénica'},{id:'bl',ag:'banho',nome:'Banho pelo comprido (só banho)'},
   {id:'cc',ag:'clinica',nome:'Consulta'},{id:'ck',ag:'clinica',nome:'Check-up'},{id:'cv',ag:'clinica',nome:'Consulta de vacinação'},{id:'ca',ag:'clinica',nome:'Análises'},{id:'cs',ag:'clinica',online:false,nome:'Reavaliação (só a equipa marca)'},{id:'cd',ag:'clinica',online:false,nome:'Desparasitação (só a equipa marca)'}],
  pesos:[{id:'p1',nome:'Menos de 10 kg'},{id:'p2',nome:'10 a 20 kg'},{id:'p3',nome:'20 a 30 kg'},{id:'p4',nome:'30 a 40 kg'},{id:'p5',nome:'40 a 50 kg'},{id:'p6',nome:'50 kg ou mais'}],
@@ -155,7 +155,7 @@ let svT;
 function saveCfg(){clearTimeout(svT);svT=setTimeout(()=>{if(!isStaff||role==='banho')return;setDoc(doc(db,'config','main'),{json:JSON.stringify(D.cfg),v:Date.now()}).catch(fail)},400)}
 const save=saveCfg;
 onSnapshot(doc(db,'config','main'),s=>{cfgReady=true;cfgMissing=!s.exists();
- if(s.exists()){try{D.cfg=Object.assign(structuredClone(DEF),JSON.parse(s.data().json))}catch(e){}}
+ if(s.exists()){try{D.cfg=Object.assign(structuredClone(DEF),JSON.parse(s.data().json));D.cfg.agendas.forEach(a=>{if(a.id==='clinica'&&a.nome==='Consultório')a.nome='Consultas e exames'})}catch(e){}}
  else if(isStaff){saveCfg()}
  chkReady();renderServ();refresh()},e=>{cfgReady=true;chkReady();renderServ()});
 onSnapshot(query(collection(db,'ocupados'),where('date','>=',iso(new Date()))),s=>{ocReady=true;D.oc=s.docs.map(d=>d.data());chkReady();renderServ();refresh()},e=>{ocReady=true;chkReady();renderServ()});
