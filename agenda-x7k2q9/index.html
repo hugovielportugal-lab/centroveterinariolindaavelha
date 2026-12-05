@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Marcações · Centro Veterinário Linda-a-Velha</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#062a4d"><link rel="apple-touch-icon" href="icon-192.png"><title>Marcações · Centro Veterinário Linda-a-Velha</title>
 <style>
 :root{--navy:#062a4d;--teal:#0a8f9c;--tealD:#076b75;--bg:#f4f8fa;--line:#dbe5ea;--ink:#12303f;--mut:#5d7482;--ok:#1b8a4b;--bad:#c0392b}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
@@ -81,6 +81,7 @@ td input{padding:6px;width:70px}th{font-size:12px;color:var(--mut)}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,onAuthStateChanged,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,signOut,signInWithEmailAndPassword,updatePassword} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getMessaging,getToken,isSupported} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js';
 import {getFirestore,doc,collection,setDoc,getDoc,onSnapshot,query,where,writeBatch,deleteDoc,updateDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const FB={apiKey:"AIzaSyDUWxd1JAfXwTaYG6j84ZV7kLOf_qTfeX4",authDomain:"cv-marcacoes.firebaseapp.com",projectId:"cv-marcacoes",storageBucket:"cv-marcacoes.firebasestorage.app",messagingSenderId:"176270187929",appId:"1:176270187929:web:2bd90ac065cf0db305c708"};
@@ -286,7 +287,25 @@ function renderArea(){
   ${C().agendas.map(a=>{const ult=f.bk.filter(b=>b.ag===a.id&&b.st!=='pedido'&&b.date<=hoje).sort((x,y)=>y.date.localeCompare(x.date))[0];
    return`<div class="step" style="margin-top:12px">${a.id==='banho'?'Último banho / tosquia':'Última visita ao consultório'}</div>`+(ult?`<div><b>${fmt(ult.date)}</b> · ${esc(nomeS(ult.s))}</div>`:'<div class="mut">Ainda sem visitas.</div>')+(a.id==='banho'?nt.map(n=>`<div class="bk" style="margin-top:6px"><div><b>${fmt(n.date)}</b><div>${esc(n.txt)}</div></div></div>`).join(''):'')}).join('')}
   <button class="btn" style="margin-top:8px" onclick="marcarDaArea('${f.k}')">Nova marcação</button></div>`}).join(''):'<div class="card">Ainda não tem animais registados. Faça a sua primeira marcação em «Ver como cliente»/página inicial.</div>')
-  +'<button class="btn sec sm" onclick="sair()">Sair</button>'}
+  +appCard()+'<button class="btn sec sm" onclick="sair()">Sair</button>'}
+const VAPID='';
+let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(curView==='area'&&user)renderArea()});
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),isStand=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function appCard(){const on=localStorage.getItem('cvla_push')==='1';
+ return `<div class="card" style="margin-top:12px"><h3 style="margin-top:0">A app no seu telemóvel</h3>`+
+ (isStand?'':instEv?'<button class="btn sm" onclick="instalar()">Instalar a app</button>':isIOS?'<div class="small">No iPhone: abra esta página no Safari, toque em Partilhar e depois em «Adicionar ao ecrã principal».</div>':'<div class="small">No menu do navegador, escolha «Instalar app» ou «Adicionar ao ecrã principal».</div>')+
+ `<div class="small" style="margin-top:8px">Ative os avisos para receber o lembrete da marcação e confirmar com um toque.</div>`+
+ (on?'<div class="small" style="margin-top:6px">✔ Avisos ativos neste aparelho.</div>':'<button class="btn sm" style="margin-top:8px" onclick="ativaNotif()">Ativar avisos</button>')+'</div>'}
+async function instalar(){if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;renderArea()}
+async function ativaNotif(){
+ try{if(!VAPID)return toast('Os avisos ainda não estão disponíveis. Voltamos em breve.');
+  if(!(await isSupported())||!('serviceWorker' in navigator))return toast('Este aparelho não suporta avisos. No iPhone, instale primeiro a app no ecrã principal.');
+  const perm=await Notification.requestPermission();if(perm!=='granted')return toast('Os avisos ficaram desligados.');
+  const reg=await navigator.serviceWorker.register('firebase-messaging-sw.js');await navigator.serviceWorker.ready;
+  const tk=await getToken(getMessaging(app),{vapidKey:VAPID,serviceWorkerRegistration:reg});if(!tk||tk.length>400)throw new Error('token');
+  await setDoc(doc(db,'dispositivos',tk),{email:user.email,t:Date.now()});localStorage.setItem('cvla_push','1');toast('Avisos ativados.');renderArea()}
+ catch(e){console.error(e);toast('Não foi possível ativar os avisos.')}}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('firebase-messaging-sw.js').catch(()=>{});
 function marcarDaArea(k){const b=D.bk.find(x=>fkOf(x)===k);view('cli');if(b){$('fNome').value=b.nome||'';$('fTel').value=b.tel||'';$('fAni').value=b.ani||'';$('fIda').value=b.idade||''}window.scrollTo(0,0)}
 
 /* ---------- GESTÃO ---------- */
@@ -401,7 +420,7 @@ function addNota(k){const f=D.fichas[k];const t=$('nT').value.trim();if(!t||!f)r
  if(dono&&!f.email)toast('Nota guardada, mas sem email do dono na ficha o cliente ainda não a vê.');abrirFicha(k)}
 function delNota(k,i){const f=D.fichas[k];if(!f||!confirm('Apagar esta nota?'))return;const n=f.notas.splice(i,1)[0];saveF(k);if(n&&n.id&&n.dono)deleteDoc(doc(db,'notasdono',n.id)).catch(()=>{});abrirFicha(k)}
 
-Object.assign(window,{entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
+Object.assign(window,{instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
 renderServ();view(curView);
 </script>
 </body>
