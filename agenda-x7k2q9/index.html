@@ -40,7 +40,7 @@ td input{padding:6px;width:70px}th{font-size:12px;color:var(--mut)}
 </head>
 <body>
 <div class="demo">VERSÃO DE TESTE · ainda não está em uso. Os dados ficam guardados na base de dados (Europa).</div>
-<header><div><b>Marcações</b><small>Centro Veterinário Linda-a-Velha · Grupo do meu melhor amigo</small></div><div><button id="bArea" onclick="view('area')">Área do cliente</button> <button id="bAdm" onclick="toggleAdm()">Gestão</button> <button id="bPw" class="hid" onclick="abrirPw()">Palavra-passe</button> <button id="bOut" class="hid" onclick="sair()">Sair</button></div></header>
+<header><div><b>Marcações</b><small>Centro Veterinário Linda-a-Velha · Grupo do meu melhor amigo</small></div><div><button id="bArea" onclick="view('area')">Área do cliente</button> <button id="bAdm" style="display:none" onclick="toggleAdm()">Gestão</button> <button id="bPw" class="hid" onclick="abrirPw()">Palavra-passe</button> <button id="bOut" class="hid" onclick="sair()">Sair</button></div></header>
 <dialog id="dEm" style="border:0;border-radius:14px;padding:20px;max-width:360px;width:90%"><h3 style="margin-top:0">Quase lá</h3><div class="small">Abriu o link noutro navegador. Escreva o email para onde o recebeu, para concluir a entrada.</div><label>O seu email</label><input id="emIn" type="email" autocomplete="email"><button class="btn" style="margin-top:12px" onclick="emOk()">Continuar</button></dialog>
 <dialog id="dPw" style="border:0;border-radius:14px;padding:20px;max-width:360px;width:90%"><h3 style="margin-top:0">Definir palavra-passe</h3><div class="small">Assim, noutros aparelhos entra com o email e esta palavra-passe, sem pedir link.</div><label>Nova palavra-passe (mín. 8)</label><input id="pw1" type="password" autocomplete="new-password"><label>Repita</label><input id="pw2" type="password" autocomplete="new-password"><div id="pwM"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="guardaPw()">Guardar</button><button class="btn sec" onclick="$('dPw').close()">Cancelar</button></div></dialog>
 <div id="toast" class="hid"></div>
@@ -104,7 +104,7 @@ const DEF={antecedenciaDias:1,maxDias:30,fechados:[],
 /* ---------- estado ---------- */
 const $=id=>document.getElementById(id);
 let user=null,isStaff=false,role='',authReady=false,cfgReady=false,ocReady=false,fReady=false,cfgMissing=false;
-let curView='cli',agSel='banho',curTab='Agenda',mv=null,sel={};
+let curView=location.hash==='#gestao'?'adm':'cli',agSel='banho',curTab='Agenda',mv=null,sel={};
 let D={cfg:structuredClone(DEF),oc:[],bk:[],fichas:{},not:[],nd:[]};
 let unsubs=[];const stop=()=>{unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]};
 let readyRes;const ready=new Promise(r=>readyRes=r);
@@ -186,7 +186,7 @@ onAuthStateChanged(auth,async u=>{
  if(u){for(const [k,r] of [['a','admin'],['x','total'],['b','banho']]){try{await getDoc(doc(db,'staffping',k));role=r;break}catch(e){}}isStaff=!!role;
   if(isStaff)startStaff();else startClient()}
  authReady=true;hdr();view(curView);resumePending()});
-function hdr(){$('bOut').classList.toggle('hid',!user);$('bPw').classList.toggle('hid',!user);$('fEmW').classList.toggle('hid',!!user)}
+function hdr(){$('bAdm').style.display=(isStaff||curView==='adm')?'':'none';$('bOut').classList.toggle('hid',!user);$('bPw').classList.toggle('hid',!user);$('fEmW').classList.toggle('hid',!!user)}
 function startClient(){
  unsubs.push(onSnapshot(query(collection(db,'marcacoes'),where('email','==',user.email)),s=>{D.bk=s.docs.map(d=>({...d.data(),id:d.id})).filter(okId);refresh()},fail));
  unsubs.push(onSnapshot(query(collection(db,'notasdono'),where('email','==',user.email)),s=>{D.nd=s.docs.map(d=>d.data());refresh()},fail))}
@@ -256,7 +256,7 @@ async function resumePending(){
  try{await doBook(p.sel,p.f)}catch(e){fail(e)}}
 
 /* ---------- navegação ---------- */
-function view(v){curView=v;['cli','adm','area'].forEach(x=>$(x).classList.toggle('hid',x!==v));$('bAdm').textContent=v==='adm'?'Ver como cliente':'Gestão';$('bArea').style.display=v==='area'?'none':'';gate()}
+function view(v){curView=v;$('bAdm').style.display=(isStaff||v==='adm')?'':'none';['cli','adm','area'].forEach(x=>$(x).classList.toggle('hid',x!==v));$('bAdm').textContent=v==='adm'?'Ver como cliente':'Gestão';$('bArea').style.display=v==='area'?'none':'';gate()}
 function toggleAdm(){view(curView==='adm'?'cli':'adm')}
 function gate(){
  if(curView==='area'){
