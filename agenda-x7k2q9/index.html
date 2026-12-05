@@ -43,6 +43,15 @@ td input{padding:7px;width:70px}th{font-size:12px;color:var(--mut)}
 .bk b{font-size:15px;color:var(--navy)}.mut{color:var(--mut);font-size:13px}
 .small{font-size:12px;color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;max-width:90%;z-index:9;box-shadow:0 8px 24px rgba(0,40,69,.3)}
+#oServ{display:block}#home{margin-bottom:22px}
+#home .pets{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.pet{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px 8px 8px;font:600 14px Montserrat,sans-serif;color:var(--navy);cursor:pointer}
+.pet i{width:32px;height:32px;border-radius:50%;background:#e3f4f5;color:var(--teal);display:grid;place-items:center;font-style:normal;font-weight:800}
+.pet.on{background:var(--navy);border-color:var(--navy);color:#fff}.pet.on i{background:#ffffff26;color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:6px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border-radius:18px!important;padding:16px 8px!important;font-size:13px!important;line-height:1.3;white-space:normal}
+.tile svg{width:30px;height:30px;stroke:var(--teal);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tile.on svg{stroke:#fff}
+.gt{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--mut);margin:8px 0 0}
 dialog::backdrop{background:rgba(0,40,69,.5)}
 </style>
 </head>
@@ -55,7 +64,8 @@ dialog::backdrop{background:rgba(0,40,69,.5)}
 <main>
 <!-- CLIENTE -->
 <section id="cli">
-<h2>Marque a sua visita</h2>
+<div id="home" class="hid"></div>
+<h2 id="hTit">Marque a sua visita</h2>
 <div class="card"><div class="step">1 · Serviço</div><div class="opts" id="oServ"><span class="mut">A carregar…</span></div></div>
 <div class="card hid" id="c2"><div class="step">2 · Peso do animal</div><div class="opts" id="oPeso"></div><div class="small" id="durInfo" style="margin-top:8px"></div></div>
 <div class="card hid" id="c3"><div class="step">3 · Dia</div><div id="aviso" class="msg ok hid" style="margin:0 0 10px">Um elemento da nossa equipa vai contactá-lo para confirmar a marcação.</div><div class="opts" id="oDia"></div></div>
@@ -210,12 +220,28 @@ function startStaff(){
  if(cfgMissing)saveCfg()}
 
 /* ---------- CLIENTE: marcar ---------- */
+const ICO={t:'<path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>',d:'<path d="M12 2.7s6 6.3 6 10.8a6 6 0 0 1-12 0c0-4.5 6-10.8 6-10.8z"/>',s:'<path d="M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',v:'<path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3a1 1 0 0 1-.7.3H5v-3a1 1 0 0 1 .3-.7L15.5 5.5M9 11l4 4M5 19l-3 3M14 4l6 6"/>',f:'<path d="M9 3h6M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3"/>',h:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>'};
+function icoOf(n){n=n.toLowerCase();return n.includes('vacin')?ICO.v:n.includes('anális')||n.includes('analis')?ICO.f:n.includes('check')?ICO.h:n.includes('tosquia')?ICO.t:n.includes('banho')?ICO.d:ICO.s}
 function renderServ(){
  if(!(cfgReady&&ocReady)){$('oServ').innerHTML='<span class="mut">A carregar…</span>';return}
- $('oServ').innerHTML=C().agendas.map(a=>{const l=C().servicos.filter(s=>s.ag===a.id&&s.online!==false);return l.length?`<div class="small" style="width:100%;font-weight:700;margin-top:6px">${esc(a.nome)}</div>`+l.map(s=>`<button class="opt ${sel.s===s.id?'on':''}" onclick="pickS('${s.id}')">${esc(s.nome)}</button>`).join(''):''}).join('')}
+ $('oServ').innerHTML='<div class="tiles">'+C().agendas.map(a=>{const l=C().servicos.filter(s=>s.ag===a.id&&s.online!==false);return l.length?`<div class="gt">${esc(a.nome)}</div>`+l.map(s=>`<button class="opt tile ${sel.s===s.id?'on':''}" onclick="pickS('${s.id}')"><svg viewBox="0 0 24 24">${icoOf(s.nome)}</svg>${esc(s.nome)}</button>`).join(''):''}).join('')+'</div>'}
+/* ---------- INÍCIO DO CLIENTE (animais) ---------- */
+let pre=null,petSel=null;
+function meusAnimais(){const an={};if(!user)return[];D.bk.filter(b=>b.email===user.email&&okId(b)).sort((a,b)=>String(a.created||0)-String(b.created||0)||a.date.localeCompare(b.date)).forEach(b=>{an[fkOf(b)]={k:fkOf(b),ani:b.ani,n:b.nome,t:b.tel,ida:b.idade,esp:b.esp,p:b.p}});return Object.values(an)}
+function renderHome(){const H=$('home');if(!user){H.classList.add('hid');$('hTit').textContent='Marque a sua visita';return}
+ const L=meusAnimais(),hoje=iso(new Date());const nm=L.length&&L[L.length-1].n?String(L[L.length-1].n).split(' ')[0]:'';
+ const prox=D.bk.filter(b=>b.email===user.email&&b.date>=hoje).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start)[0];
+ H.classList.remove('hid');$('hTit').textContent='Que serviço precisa?';
+ H.innerHTML=`<h2>Olá${nm?', '+esc(nm):''}</h2>`+
+ (prox?`<div class="msg ok" style="margin-top:0">${prox.st==='pedido'?'Pedido a aguardar confirmação':'Próxima marcação'}: <b>${esc(prox.ani)}</b>, ${fmt(prox.date)} às ${toT(prox.start)} · ${esc(nomeS(prox.s))}${prox.cf==='pedida'&&prox.st!=='pedido'?`<br><button class="btn sm" style="margin-top:8px" onclick="confirmaCf('${prox.id}')">Confirmo que vamos</button>`:prox.cf==='ok'?' · ✔ confirmada':''}</div>`:'')+
+ `<div class="step" style="margin-top:14px">O seu animal</div><div class="pets">`+L.map(a=>`<button class="pet ${petSel===a.k?'on':''}" data-k="${esc(a.k)}" onclick="pickPet(this.dataset.k)"><i>${esc(String(a.ani||'?').charAt(0).toUpperCase())}</i>${esc(a.ani)}</button>`).join('')+`<button class="pet ${petSel==='_novo'?'on':''}" onclick="pickPet('_novo')"><i>+</i>${L.length?'Outro animal':'Novo animal'}</button></div>`}
+function pickPet(k){const L=meusAnimais(),ult=L[L.length-1]||{};
+ if(k==='_novo')pre={n:ult.n||'',t:ult.t||'',a:'',ida:'',esp:'Cão',p:null};else{const a=L.find(x=>x.k===k);if(!a)return;pre={n:a.n||'',t:a.t||'',a:a.ani||'',ida:a.ida||'',esp:a.esp||'Cão',p:a.p||null}}
+ petSel=k;renderHome();if(sel.s){const uw=AG(sel.ag).usaPeso;if(uw&&pre.p)pickP(pre.p);if(!$('c5').classList.contains('hid'))aplicaPre()}}
+function aplicaPre(){if(!pre)return;$('fNome').value=pre.n;$('fTel').value=pre.t;$('fAni').value=pre.a;$('fIda').value=pre.ida;if([...$('fEsp').options].some(o=>o.value===pre.esp||o.text===pre.esp))$('fEsp').value=pre.esp}
 function pickS(id){sel={s:id,ag:svc(id).ag};renderServ();['c3','c4','c5'].forEach(x=>$(x).classList.add('hid'));$('done').innerHTML='';
  const uw=AG(sel.ag).usaPeso;$('aviso').classList.toggle('hid',!AG(sel.ag).confirmar);$('bConf').textContent=AG(sel.ag).confirmar?'Pedir marcação':'Confirmar marcação';$('c2').classList.toggle('hid',!uw);$('durInfo').textContent='';
- if(uw){$('oPeso').innerHTML=C().pesos.map(p=>`<button class="opt" onclick="pickP('${p.id}')">${esc(p.nome)}</button>`).join('')}else pickP(null)}
+ if(uw){$('oPeso').innerHTML=C().pesos.map(p=>`<button class="opt" onclick="pickP('${p.id}')">${esc(p.nome)}</button>`).join('');if(pre&&pre.p&&C().pesos.some(p=>p.id===pre.p))pickP(pre.p)}else pickP(null)}
 function pickP(id){sel.p=id;sel.d=durOf(sel.s,id);if(id)[...$('oPeso').children].forEach((b,i)=>b.classList.toggle('on',C().pesos[i].id===id));
  const h=Math.floor(sel.d/60),m=sel.d%60;$('durInfo').textContent='Tempo previsto: '+(h?h+' h ':'')+(m?m+' min':'');$('durInfo').style.display=id?'':'none';
  const dias=[];const hoje=new Date();for(let i=C().antecedenciaDias;i<=C().maxDias;i++){const d=new Date(hoje);d.setDate(d.getDate()+i);const s=iso(d);if(livres(s,sel.d,sel.ag).length)dias.push(s)}
@@ -227,6 +253,7 @@ function pickD(s){sel.date=s;[...$('oDia').children].forEach(b=>b.classList.togg
 function pickH(t){sel.start=t;[...$('oHora').children].forEach(b=>b.classList.toggle('on',+b.dataset.t===t));$('c5').classList.remove('hid');
  try{const m=JSON.parse(localStorage.getItem('cvla_cli')||'{}');if(!$('fNome').value){$('fNome').value=m.n||'';$('fTel').value=m.t||'';$('fAni').value=m.a||''}}catch(e){}
  if(user&&!$('fEm').value)$('fEm').value=user.email;
+ if(pre)aplicaPre();
  $('c5').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function formData(){return{n:$('fNome').value.trim(),t:$('fTel').value.trim(),a:$('fAni').value.trim(),ida:$('fIda').value.trim(),esp:$('fEsp').value,obs:$('fObs').value.trim(),em:(user?user.email:$('fEm').value.trim().toLowerCase())}}
 async function confirmar(){
@@ -278,6 +305,7 @@ function gate(){
   else if(!isStaff){$('login').classList.remove('hid');$('panel').classList.add('hid');$('login').innerHTML=`<h2>Gestão</h2><div class="msg err">A conta <b>${esc(user.email)}</b> não tem acesso à Gestão.</div><button class="btn sec" onclick="sair()">Sair</button>`}
   else{$('login').classList.add('hid');$('panel').classList.remove('hid');tab(curTab)}}}
 function refresh(){
+ if(curView==='cli')renderHome();
  if(curView==='area'&&user)renderArea();
  if(curView==='adm'&&isStaff&&curTab==='Agenda'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tAgenda')&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))rAgenda0()}
 
@@ -435,8 +463,8 @@ function addNota(k){const f=D.fichas[k];const t=$('nT').value.trim();if(!t||!f)r
  if(dono&&!f.email)toast('Nota guardada, mas sem email do dono na ficha o cliente ainda não a vê.');abrirFicha(k)}
 function delNota(k,i){const f=D.fichas[k];if(!f||!confirm('Apagar esta nota?'))return;const n=f.notas.splice(i,1)[0];saveF(k);if(n&&n.id&&n.dono)deleteDoc(doc(db,'notasdono',n.id)).catch(()=>{});abrirFicha(k)}
 
-Object.assign(window,{instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
-renderServ();view(curView);
+Object.assign(window,{pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
+renderServ();view(curView);renderHome();
 </script>
 </body>
 </html>
