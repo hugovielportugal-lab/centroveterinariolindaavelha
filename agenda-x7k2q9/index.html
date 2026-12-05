@@ -52,6 +52,7 @@ td input{padding:7px;width:70px}th{font-size:12px;color:var(--mut)}
 .tile{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border-radius:18px!important;padding:16px 8px!important;font-size:13px!important;line-height:1.3;white-space:normal}
 .tile svg{width:30px;height:30px;stroke:var(--teal);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tile.on svg{stroke:#fff}
 .gt{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--mut);margin:8px 0 0}
+#fFotos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.ft img{width:100%;border-radius:10px;display:block;cursor:pointer}.ft button{margin-top:4px}
 #sem{display:flex;border:1px solid var(--line);border-radius:14px;overflow:auto;background:#fff;max-height:70vh}
 #sem .hc{flex:0 0 38px;position:sticky;left:0;background:#fff;z-index:3;border-right:1px solid var(--line)}
 #sem .hc div{position:absolute;right:4px;font-size:10px;color:var(--mut);transform:translateY(-6px)}
@@ -70,6 +71,8 @@ dialog::backdrop{background:rgba(0,40,69,.5)}
 <header><div class="lg"><img src="icon-192.png" alt=""><div><b>Centro Veterinário Linda-a-Velha</b><small>Marcações</small></div></div><div><button id="bArea" onclick="view('area')">Área do cliente</button> <button id="bAdm" style="display:none" onclick="toggleAdm()">Gestão</button> <button id="bPw" class="hid" onclick="abrirPw()">Palavra-passe</button> <button id="bOut" class="hid" onclick="sair()">Sair</button></div></header>
 <dialog id="dEm" style="border:0;border-radius:14px;padding:20px;max-width:360px;width:90%"><h3 style="margin-top:0">Quase lá</h3><div class="small">Abriu o link noutro navegador. Escreva o email para onde o recebeu, para concluir a entrada.</div><label>O seu email</label><input id="emIn" type="email" autocomplete="email"><button class="btn" style="margin-top:12px" onclick="emOk()">Continuar</button></dialog>
 <dialog id="dPw" style="border:0;border-radius:14px;padding:20px;max-width:360px;width:90%"><h3 style="margin-top:0">Definir palavra-passe</h3><div class="small">Assim, noutros aparelhos entra com o email e esta palavra-passe, sem pedir link.</div><label>Nova palavra-passe (mín. 8)</label><input id="pw1" type="password" autocomplete="new-password"><label>Repita</label><input id="pw2" type="password" autocomplete="new-password"><div id="pwM"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="guardaPw()">Guardar</button><button class="btn sec" onclick="$('dPw').close()">Cancelar</button></div></dialog>
+<dialog id="dNova" style="border:0;border-radius:16px;padding:20px;max-width:440px;width:94%"><div id="nvB"></div></dialog>
+<dialog id="dLote" style="border:0;border-radius:16px;padding:20px;max-width:460px;width:94%"><div id="lB"></div></dialog>
 <div id="toast" class="hid"></div>
 <main>
 <!-- CLIENTE -->
@@ -118,7 +121,7 @@ const app=initializeApp(FB),auth=getAuth(app),db=getFirestore(app);
 const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const HB={1:[['10:00','13:00'],['14:00','19:00']],2:[['10:00','13:00'],['14:00','19:00']],3:[['10:00','13:00'],['14:00','19:00']],4:[['10:00','13:00'],['14:00','19:00']],5:[['10:00','13:00'],['14:00','19:00']],6:[['10:00','13:00'],['14:00','19:00']],0:[]};
 const HC=[['10:00','13:00'],['14:00','19:00']];
-const DEF={antecedenciaDias:1,maxDias:30,fechados:[],
+const DEF={cancelHoras:24,antecedenciaDias:1,maxDias:30,fechados:[],
  agendas:[
   {id:'banho',nome:'Banho e tosquia',usaPeso:true,step:90,email:'marcacoes@centroveterinariolindaavelha.pt',horario:HB},
   {id:'clinica',nome:'Consultas e exames',usaPeso:false,confirmar:true,step:60,email:'marcacoes@centroveterinariolindaavelha.pt',horario:{1:HC,2:HC,3:HC,4:HC,5:HC,6:[['10:00','14:00']],0:[]}}],
@@ -243,8 +246,15 @@ function renderHome(){const H=$('home');if(!user){H.classList.add('hid');$('hTit
  const prox=D.bk.filter(b=>b.email===user.email&&b.date>=hoje).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start)[0];
  H.classList.remove('hid');$('hTit').textContent='Que serviço precisa?';
  H.innerHTML=`<h2>Olá${nm?', '+esc(nm):''}</h2>`+
- (prox?`<div class="msg ok" style="margin-top:0">${prox.st==='pedido'?'Pedido a aguardar confirmação':'Próxima marcação'}: <b>${esc(prox.ani)}</b>, ${fmt(prox.date)} às ${toT(prox.start)} · ${esc(nomeS(prox.s))}${prox.cf==='pedida'&&prox.st!=='pedido'?`<br><button class="btn sm" style="margin-top:8px" onclick="confirmaCf('${prox.id}')">Confirmo que vamos</button>`:prox.cf==='ok'?' · ✔ confirmada':''}</div>`:'')+
+ (prox?`<div class="msg ok" style="margin-top:0">${prox.st==='pedido'?'Pedido a aguardar confirmação':'Próxima marcação'}: <b>${esc(prox.ani)}</b>, ${fmt(prox.date)} às ${toT(prox.start)} · ${esc(nomeS(prox.s))}${prox.cf==='pedida'&&prox.st!=='pedido'?`<br><button class="btn sm" style="margin-top:8px" onclick="confirmaCf('${prox.id}')">Confirmo que vamos</button>`:prox.cf==='ok'?' · ✔ confirmada':''}${btnAlt(prox)}</div>`:'')+
  `<div class="step" style="margin-top:14px">O seu animal</div><div class="pets">`+L.map(a=>`<button class="pet ${petSel===a.k?'on':''}" data-k="${esc(a.k)}" onclick="pickPet(this.dataset.k)"><i>${esc(String(a.ani||'?').charAt(0).toUpperCase())}</i>${esc(a.ani)}</button>`).join('')+`<button class="pet ${petSel==='_novo'?'on':''}" onclick="pickPet('_novo')"><i>+</i>${L.length?'Outro animal':'Novo animal'}</button></div>`}
+const podeAlt=b=>new Date(b.date+'T00:00').getTime()+b.start*60000-Date.now()>=C().cancelHoras*3600000;
+const btnAlt=b=>podeAlt(b)?`<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec sm" onclick="cancelaMarc('${b.id}',0)">Cancelar marcação</button><button class="btn sec sm" onclick="cancelaMarc('${b.id}',1)">Mudar a hora</button></div>`:`<div class="small" style="margin-top:6px">Para cancelar ou mudar, ligue 910 730 466.</div>`;
+async function cancelaMarc(id,muda){const b=D.bk.find(x=>x.id===id);if(!b||b.email!==user.email)return;if(!podeAlt(b)){toast('Já só é possível alterar por telefone: 910 730 466.');return}
+ if(!confirm(muda?'Vamos cancelar esta marcação para escolher outra hora. Continuar?':'Cancelar esta marcação?'))return;
+ const w=writeBatch(db);w.delete(doc(db,'marcacoes',id));blocks(b).forEach(o=>w.delete(doc(db,'ocupados',o.id)));
+ w.set(doc(db,'avisos',newId()),{ag:b.ag,t:Date.now(),txt:`${muda?'MUDANÇA':'CANCELAMENTO'} pelo cliente: ${b.ani} (${b.nome}, ${b.tel}) · ${nomeS(b.s)} · ${fmt(b.date)} ${toT(b.start)}`.slice(0,380)});
+ try{await w.commit();toast(muda?'Marcação cancelada. Escolha a nova hora.':'Marcação cancelada.');if(muda){pickPet(b.fk||'_novo');const e=$('oServ');if(e)e.scrollIntoView({behavior:'smooth'})}}catch(e){fail(e)}}
 function pickPet(k){const L=meusAnimais(),ult=L[L.length-1]||{};
  if(k==='_novo')pre={n:ult.n||'',t:ult.t||'',a:'',ida:'',esp:'Cão',p:null};else{const a=L.find(x=>x.k===k);if(!a)return;pre={n:a.n||'',t:a.t||'',a:a.ani||'',ida:a.ida||'',esp:a.esp||'Cão',p:a.p||null}}
  petSel=k;renderHome();if(sel.s){const uw=AG(sel.ag).usaPeso;if(uw&&pre.p)pickP(pre.p);if(!$('c5').classList.contains('hid'))aplicaPre()}}
@@ -315,6 +325,7 @@ function gate(){
   else if(!isStaff){$('login').classList.remove('hid');$('panel').classList.add('hid');$('login').innerHTML=`<h2>Gestão</h2><div class="msg err">A conta <b>${esc(user.email)}</b> não tem acesso à Gestão.</div><button class="btn sec" onclick="sair()">Sair</button>`}
   else{$('login').classList.add('hid');$('panel').classList.remove('hid');tab(curTab)}}}
 function refresh(){
+ if($('dLote')&&$('dLote').open)rLote();
  if(curView==='cli')renderHome();
  if(curView==='area'&&user)renderArea();
  if(curView==='adm'&&isStaff&&curTab==='Agenda'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tAgenda')&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))rAgenda0()}
@@ -329,7 +340,7 @@ function renderArea(){
   const nt=f.nd.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const prox=f.bk.filter(b=>b.date>=hoje).sort((a,b)=>a.date.localeCompare(b.date));
   return`<div class="card"><h3 style="margin-top:0">${esc(f.ani)}${f.idade?' · '+esc(f.idade):''}</h3>
-  ${prox.map(b=>`<div class="msg ok">${b.st==='pedido'?'Pedido a aguardar confirmação':'Próxima marcação'}: ${fmt(b.date)} às ${toT(b.start)} · ${esc(nomeS(b.s))}</div>${b.cf==='pedida'&&b.st!=='pedido'?`<div class="msg ok" style="background:#fff3dc;border-color:#e9c37a"><b>Pode confirmar que vai?</b><br><button class="btn sm" style="margin-top:6px" onclick="confirmaCf('${b.id}')">Confirmo que vamos</button></div>`:b.cf==='ok'?'<div class="small">✔ Confirmada por si. Obrigado!</div>':''}`).join('')}
+  ${prox.map(b=>`<div class="msg ok">${b.st==='pedido'?'Pedido a aguardar confirmação':'Próxima marcação'}: ${fmt(b.date)} às ${toT(b.start)} · ${esc(nomeS(b.s))}</div>${b.cf==='pedida'&&b.st!=='pedido'?`<div class="msg ok" style="background:#fff3dc;border-color:#e9c37a"><b>Pode confirmar que vai?</b><br><button class="btn sm" style="margin-top:6px" onclick="confirmaCf('${b.id}')">Confirmo que vamos</button></div>`:b.cf==='ok'?'<div class="small">✔ Confirmada por si. Obrigado!</div>':''}${btnAlt(b)}`).join('')}
   ${C().agendas.map(a=>{const ult=f.bk.filter(b=>b.ag===a.id&&b.st!=='pedido'&&b.date<=hoje).sort((x,y)=>y.date.localeCompare(x.date))[0];
    return`<div class="step" style="margin-top:12px">${a.id==='banho'?'Último banho / tosquia':'Última visita ao consultório'}</div>`+(ult?`<div><b>${fmt(ult.date)}</b> · ${esc(nomeS(ult.s))}</div>`:'<div class="mut">Ainda sem visitas.</div>')+(a.id==='banho'?nt.map(n=>`<div class="bk" style="margin-top:6px"><div><b>${fmt(n.date)}</b><div>${esc(n.txt)}</div></div></div>`).join(''):'')}).join('')}
   <button class="btn" style="margin-top:8px" onclick="marcarDaArea('${f.k}')">Nova marcação</button></div>`}).join(''):'<div class="card">Ainda não tem animais registados. Faça a sua primeira marcação em «Ver como cliente»/página inicial.</div>')
@@ -360,6 +371,42 @@ function tab(n){if(role==='banho'){n='Agenda';agSel='banho'}curTab=n;$('agTabs')
  $('tabs').innerHTML=[['Agenda','Agenda'],['Fichas','Fichas dos animais'],['Horario','Horário'],['Servicos','Serviços e tempos'],['Def','Definições']].filter(x=>role!=='banho'||x[0]==='Agenda').map(([k,l])=>`<button class="${k===n?'on':''}" onclick="tab('${k}')">${l}</button>`).join('');
  ({Agenda:rAgenda,Fichas:()=>rFichas(),Horario:rHorario,Servicos:rServicos,Def:rDef})[n]()}
 let agDate=iso(new Date());
+function calClick(e,date){if(e.target.closest('.cb'))return;const el=e.currentTarget,r=el.getBoundingClientRect();const A=AG(agSel);
+ let t=(+el.dataset.t0)+(e.clientY-r.top)/(+el.dataset.px);const L=livres(date,A.step,agSel).filter(x=>x<=t&&t<x+A.step);if(!L.length){toast('Esta hora não está livre.');return}novaMarc(date,L[0])}
+let nv=null;
+function novaMarc(date,t){nv={date,t};const A=AG(agSel);const dt=new Date(date+'T12:00');
+ $('nvB').innerHTML=`<h3 style="margin-top:0">Nova marcação</h3><div class="mut">${DIAS[dt.getDay()]}, ${fmt(date)} às <b>${toT(t)}</b> · ${esc(A.nome)}</div>
+ <label>Procurar cliente ou animal já registado</label><input id="nvQ" placeholder="Nome do dono, animal ou telemóvel" oninput="nvBusca(this.value)" autocomplete="off"><div id="nvR"></div>
+ <label>Serviço</label><select id="nvS" onchange="nvInfo()">${C().servicos.filter(s=>s.ag===agSel).map(s=>`<option value="${s.id}">${esc(s.nome)}</option>`).join('')}</select>
+ ${A.usaPeso?`<label>Peso</label><select id="nvP" onchange="nvInfo()">${C().pesos.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select>`:''}
+ <div class="small" id="nvI" style="margin-top:6px"></div>
+ <div class="row"><div><label>Dono (nome e apelido)</label><input id="nvN" maxlength="80"></div><div><label>Telemóvel</label><input id="nvTel" inputmode="tel" maxlength="30"></div></div>
+ <div class="row"><div><label>Animal</label><input id="nvA" maxlength="60"></div><div><label>Idade</label><input id="nvIda" maxlength="30"></div><div><label>Espécie</label><select id="nvE"><option>Cão</option><option>Gato</option><option>Outro (exótico)</option></select></div></div>
+ <label>Observações (opcional)</label><input id="nvO" maxlength="300"><div id="nvM"></div>
+ <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick="guardaNova()">Guardar marcação</button><button class="btn sec" onclick="$('dNova').close()">Cancelar</button></div>`;
+ $('dNova').showModal();nvInfo()}
+function nvBusca(q){q=q.trim().toLowerCase();const R=$('nvR');if(q.length<2){R.innerHTML='';return}
+ const l=Object.entries(D.fichas).filter(([k,f])=>(f.ani+' '+f.nome+' '+f.tel).toLowerCase().includes(q)).slice(0,6);
+ R.innerHTML=l.map(([k,f])=>`<div class="bk" style="padding:8px"><div><b>${esc(f.ani)}</b><div class="mut">${esc(f.nome)} · ${esc(f.tel)}</div></div><button class="btn sec sm" data-k="${esc(k)}" onclick="nvEsc(this.dataset.k)">Escolher</button></div>`).join('')||'<div class="mut">Não encontrado. Preencha os dados abaixo para criar um cliente novo.</div>'}
+function nvEsc(k){const f=D.fichas[k];if(!f)return;$('nvN').value=f.nome||'';$('nvTel').value=f.tel||'';$('nvA').value=f.ani||'';$('nvIda').value=f.idade||'';if(f.esp)$('nvE').value=f.esp;if($('nvP')&&f.peso)$('nvP').value=f.peso;$('nvR').innerHTML='<div class="msg ok" style="margin:6px 0">Cliente escolhido: '+esc(f.ani)+'</div>';nvInfo()}
+function nvInfo(){if(!nv)return;const d=durOf($('nvS').value,$('nvP')?$('nvP').value:null);const ok=livres(nv.date,d,agSel).includes(nv.t);
+ $('nvI').innerHTML=`Duração prevista: ${Math.floor(d/60)?Math.floor(d/60)+' h ':''}${d%60?d%60+' min':''} · `+(ok?'<b style="color:var(--ok)">cabe nesta hora</b>':'<b style="color:var(--bad)">não cabe aqui (hora ocupada ou fora do horário)</b>')}
+async function guardaNova(){const n=$('nvN').value.trim(),tel=$('nvTel').value.trim(),a=$('nvA').value.trim(),M=$('nvM');
+ if(!n||!a||!tel){M.innerHTML='<div class="msg err">Preencha dono, telemóvel e animal.</div>';return}
+ const pv=$('nvP')?$('nvP').value:null,sv=$('nvS').value,d=durOf(sv,pv);
+ if(!livres(nv.date,d,agSel).includes(nv.t)){M.innerHTML='<div class="msg err">Esta hora não está livre para este serviço. Escolha outra.</div>';return}
+ const K=upsert(n,tel,a,pv,$('nvIda').value.trim(),$('nvE').value);const A=AG(agSel),id=newId();
+ const b={email:(D.fichas[K]&&D.fichas[K].email)||'',ag:agSel,date:nv.date,start:nv.t,dur:ocup(d,agSel),s:sv,p:pv||null,nome:n,tel,ani:a,obs:$('nvO').value.trim(),origem:'manual',st:'confirmada',fk:K,idade:$('nvIda').value.trim(),esp:$('nvE').value,created:Date.now()};
+ const w=writeBatch(db);w.set(doc(db,'marcacoes',id),b);blocks(b).forEach(o=>w.set(doc(db,'ocupados',o.id),{ag:agSel,date:nv.date,start:o.start,dur:A.step,bk:id}));
+ try{await w.commit();$('dNova').close();toast('Marcação guardada.')}catch(e){fail(e)}}
+/* lote de confirmações */
+const amanha=()=>{const d=new Date();d.setDate(d.getDate()+1);return iso(d)};
+function listaAmanha(){return D.bk.filter(b=>b.date===amanha()&&b.ag===agSel&&b.st!=='pedido').sort((a,b)=>a.start-b.start)}
+function abrirLote(){rLote();$('dLote').showModal()}
+function rLote(){const L=listaAmanha();carregaApp(L);if(!$('lB'))return;
+ $('lB').innerHTML=`<h3 style="margin-top:0">Pedir confirmação · amanhã, ${fmt(amanha())}</h3><div class="small">Toque em «Enviar» em cada cliente. Quem tem a app recebe o aviso no telemóvel; os outros abrem o SMS já escrito. Também há WhatsApp.</div>
+ ${L.map(b=>`<div class="bk"><div><b>${toT(b.start)} · ${esc(b.ani)}</b><div class="mut">${esc(b.nome)} · ${appC[b.email]===true?'📲 tem a app':'sem app'}<br>${b.cf==='ok'?'<b style="color:var(--ok)">✔ já confirmou</b>':b.cf==='pedida'?'📨 pedido enviado':'por pedir'}</div></div>${b.cf==='ok'?'':`<div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm" onclick="pedirCf('${b.id}')">Enviar</button>${appC[b.email]!==true?`<button class="btn sec sm" onclick="pedirCf('${b.id}','wa')">WhatsApp</button>`:''}</div>`}</div>`).join('')||'<div class="mut" style="margin-top:10px">Não há marcações para amanhã.</div>'}
+<div style="margin-top:12px"><button class="btn sec" onclick="$('dLote').close()">Fechar</button></div>`}
 function agSemMove(n){const d=new Date(agDate+'T12:00');d.setDate(d.getDate()+n);agDate=iso(d);rAgenda()}
 function agDia(s){agDate=s;rAgenda();const e=$('dayH');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
 function calSem(){
@@ -372,13 +419,14 @@ function calSem(){
  t0=Math.floor(t0/60)*60;t1=Math.ceil(t1/60)*60;const PX=.95,H=(t1-t0)*PX,hoje=iso(new Date());
  const horas=[];for(let m=t0;m<=t1;m+=60)horas.push(m);
  const fim=d=>d.getDate()+'/'+(d.getMonth()+1);
- return`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><div style="flex:0 0 auto"><b>Semana de ${fim(all[0])} a ${fim(all[6])}</b></div><div style="flex:0 0 auto;display:flex;gap:6px"><button class="btn sec sm" onclick="agSemMove(-7)">‹</button><button class="btn sec sm" onclick="agHoje()">Hoje</button><button class="btn sec sm" onclick="agSemMove(7)">›</button></div></div>
+ const nAm=listaAmanha().filter(b=>b.cf!=='ok').length;
+ return`<div class="card">${nAm?`<button class="btn" style="width:100%;margin-bottom:12px" onclick="abrirLote()">Pedir confirmação aos ${nAm} de amanhã</button>`:''}<div class="row" style="justify-content:space-between;margin-bottom:10px"><div style="flex:0 0 auto"><b>Semana de ${fim(all[0])} a ${fim(all[6])}</b></div><div style="flex:0 0 auto;display:flex;gap:6px"><button class="btn sec sm" onclick="agSemMove(-7)">‹</button><button class="btn sec sm" onclick="agHoje()">Hoje</button><button class="btn sec sm" onclick="agSemMove(7)">›</button></div></div>
  <div id="sem"><div class="hc"><div style="position:relative;height:36px"></div><div style="position:relative;height:${H}px">${horas.map(m=>`<div style="top:${(m-t0)*PX}px">${String(m/60)}h</div>`).join('')}</div></div>
  ${dias.map(d=>{const s=iso(d),fechado=C().fechados.includes(s);const w=fechado?[]:(A.horario[d.getDay()]||[]);
-  return`<div class="col"><div class="cab ${s===agDate?'on':''} ${s===hoje?'hj':''}" onclick="agDia('${s}')">${DIAS[d.getDay()].slice(0,3)}<small>${fim(d)}${fechado?' · fechado':''}</small></div><div style="position:relative;height:${H}px">
+  return`<div class="col"><div class="cab ${s===agDate?'on':''} ${s===hoje?'hj':''}" onclick="agDia('${s}')">${DIAS[d.getDay()].slice(0,3)}<small>${fim(d)}${fechado?' · fechado':''}</small></div><div style="position:relative;height:${H}px;cursor:pointer" data-t0="${t0}" data-px="${PX}" onclick="calClick(event,'${s}')">
   ${w.map(j=>`<div class="jan" style="top:${(toMin(j[0])-t0)*PX}px;height:${(toMin(j[1])-toMin(j[0]))*PX}px"></div>`).join('')}${horas.map(m=>`<div class="ln" style="top:${(m-t0)*PX}px"></div>`).join('')}
-  ${bw.filter(b=>b.date===s).map(b=>`<div class="cb ${b.st==='pedido'?'pd':b.cf==='ok'?'ok':''}" style="top:${(b.start-t0)*PX}px;height:${Math.max(24,b.dur*PX-2)}px" onclick="agDia('${s}')"><b>${toT(b.start)} ${esc(b.ani)}${b.cf==='ok'?' ✔':b.cf==='pedida'?' 📨':''}</b>${esc(nomeS(b.s))}</div>`).join('')}</div></div>`}).join('')}</div>
- <div class="small" style="margin-top:8px"><span style="color:var(--teal)">■</span> confirmada · <span style="color:#e09a1a">■</span> pedido a confirmar · <span style="color:#1e9d55">■</span> cliente confirmou ✔ · 📨 confirmação pedida. Toque numa marcação para ver os detalhes e as ações.</div></div>`}
+  ${bw.filter(b=>b.date===s).map(b=>`<div class="cb ${b.st==='pedido'?'pd':b.cf==='ok'?'ok':''}" style="top:${(b.start-t0)*PX}px;height:${Math.max(24,b.dur*PX-2)}px" onclick="event.stopPropagation();agDia('${s}')"><b>${toT(b.start)} ${esc(b.ani)}${b.cf==='ok'?' ✔':b.cf==='pedida'?' 📨':''}</b>${esc(nomeS(b.s))}</div>`).join('')}</div></div>`}).join('')}</div>
+ <div class="small" style="margin-top:8px"><span style="color:var(--teal)">■</span> confirmada · <span style="color:#e09a1a">■</span> pedido a confirmar · <span style="color:#1e9d55">■</span> cliente confirmou ✔ · 📨 confirmação pedida. Toque numa marcação para ver os detalhes e as ações. Toque numa hora livre para criar uma marcação.</div></div>`}
 function agDateSet(v){agDate=v;rAgenda()}function agHoje(){agDate=iso(new Date());rAgenda()}
 function rAgenda(){rAgenda0();if(mv)mvHoras()}
 const avisoDe=b=>{const f=D.fichas[fkOf(b)];return f&&f.avisos?`<br><b style="color:#c0392b">⚠ ${esc(f.avisos)}</b>`:''};
@@ -444,12 +492,13 @@ function rServicos(){const A=AG(agSel),L=C().servicos.filter(s=>s.ag===agSel);
 function setOnline(id,v){svc(id).online=v;save()}
 function setD(s,p,v){C().dur[s]=C().dur[s]||{};C().dur[s][p]=p==='all'?Math.max(5,Math.round(+v/5)*5):Math.max(15,Math.round(+v/15)*15);save();rServicos()}
 function renS(id,v){const s=C().servicos.find(x=>x.id===id);if(s&&v.trim()){s.nome=v.trim();save()}}
-function setStep(v){AG(agSel).step=+v;save()}function setEmailAg(v){AG(agSel).email=v;save()}function setAnt(v){C().antecedenciaDias=+v;save()}function setMax(v){C().maxDias=+v;save()}
+function setStep(v){AG(agSel).step=+v;save()}function setEmailAg(v){AG(agSel).email=v;save()}function setCan(v){C().cancelHoras=Math.max(0,+v||0);save()}function setAnt(v){C().antecedenciaDias=+v;save()}function setMax(v){C().maxDias=+v;save()}
 function rDef(){
  $('tDef').innerHTML=`<div class="card"><h3 style="margin-top:0">Agenda «${esc(AG(agSel).nome)}»</h3><label>Horários fechados: de quanto em quanto tempo (min)</label><select onchange="setStep(this.value)">${[10,15,20,30,60,90].map(n=>`<option ${AG(agSel).step===n?'selected':''}>${n}</option>`).join('')}</select>
  <div class="small">Atenção: mudar isto só afeta marcações novas. Marcações já feitas mantêm os blocos que ocuparam.</div>
  <label>Email dos avisos desta agenda</label><input value="${esc(AG(agSel).email)}" onchange="setEmailAg(this.value)"><div class="small">Por agora só serve de referência: os avisos aparecem na Agenda. O envio por email ainda não está ligado.</div><h3>Geral</h3>
  <label>Dias de antecedência mínima (1 = só a partir de amanhã)</label><input type="number" min="0" value="${C().antecedenciaDias}" onchange="setAnt(this.value)">
+ <label>Horas de antecedência para o cliente cancelar ou mudar sozinho (24 = até 24 h antes)</label><input type="number" min="0" value="${C().cancelHoras}" onchange="setCan(this.value)">
  <label>Quantos dias à frente o cliente pode marcar</label><input type="number" min="7" value="${C().maxDias}" onchange="setMax(this.value)">
  </div>${role==='admin'?`<div class="card"><h3 style="margin-top:0">Quem tem acesso à Gestão</h3><div class="small">Responsável (fixo): marcacoescv@outlook.pt. A pessoa tem de entrar uma vez na app com o email dela (como um cliente); depois acrescenta aqui o email.</div>
  ${(D.eq||[]).map(x=>`<div class="bk"><div><b>${esc(x.e)}</b><div class="mut">${x.role==='total'?'Vê tudo (banho e consultório, fichas)':'Só banho e tosquia'}</div></div><button class="btn sec sm" data-e="${esc(x.e)}" onclick="rmEq(this.dataset.e)">Retirar</button></div>`).join('')||'<div class="mut">Ainda ninguém.</div>'}
@@ -484,15 +533,25 @@ function abrirFicha(k){tab('Fichas');const f=D.fichas[k];if(!f){toast('A ficha a
  <div class="row"><input type="date" id="nD" value="${iso(new Date())}" style="max-width:170px"><input id="nT" placeholder="Ex.: encontrei 1 carraça; correu bem" maxlength="300"><button class="btn sm" style="flex:0 0 auto" onclick="addNota('${k}')">Guardar nota</button></div>
  ${agSel==='banho'?'<label style="font-weight:400"><input type="checkbox" id="nDono"> Mostrar esta nota ao dono (na área do cliente). Só aparece se a ficha tiver o email do dono. Se não marcar, é interna.</label>':'<div class="small" style="margin-top:6px">Notas do consultório são sempre internas (histórico clínico). O cliente só vê que houve uma visita.</div>'}
  ${f.notas.slice().reverse().map((n,i)=>`<div class="bk"><div><b>${fmt(n.date)}</b> <span class="small">${n.dono?'👁 visível ao dono':'🔒 interna'}</span><div>${esc(n.txt)}</div></div><button class="btn red sm" onclick="delNota('${k}',${f.notas.length-1-i})">Apagar</button></div>`).join('')||'<div class="mut" style="margin-top:8px">Ainda sem notas.</div>'}
+ <h3>Fotos antes e depois</h3><div class="row"><div style="flex:0 0 auto"><select id="fTipo"><option value="antes">Antes</option><option value="depois">Depois</option></select></div><div><input type="file" id="fFoto" accept="image/*" onchange="addFoto('${k}')"></div></div><div id="fFotos" class="fotos"></div>
  <h3>Visitas</h3>${vis.map(b=>`<div class="mut">${fmt(b.date)} ${toT(b.start)} · ${esc(nomeS(b.s))}</div>`).join('')||'<div class="mut">Sem visitas.</div>'}</div>`;
- $('fCard').scrollIntoView({behavior:'smooth',block:'start'})}
+ $('fCard').scrollIntoView({behavior:'smooth',block:'start'});verFotos(k)}
+let unF=null;
+function verFotos(k){if(unF)unF();unF=onSnapshot(query(collection(db,'fotos'),where('k','==',k)),s=>{const l=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.t-a.t);const E=$('fFotos');if(!E)return;
+ E.innerHTML=l.map(x=>`<div class="ft"><img src="${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.img)?x.img:''}" alt="" onclick="window.open(this.src)"><div class="small"><b>${x.tipo==='depois'?'Depois':'Antes'}</b> · ${fmt(x.date)}</div><button class="btn red sm" onclick="delFoto('${x.id}')">Apagar</button></div>`).join('')||'<div class="mut">Ainda sem fotos.</div>'},fail)}
+function addFoto(k){const fi=$('fFoto').files[0];if(!fi)return;const tipo=$('fTipo').value;const im=new Image();const u=URL.createObjectURL(fi);
+ im.onload=async()=>{const m=900,r=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  const img=c.toDataURL('image/jpeg',0.6);if(img.length>900000){toast('Foto demasiado grande.');return}
+  try{await setDoc(doc(db,'fotos',newId()),{k,tipo,img,t:Date.now(),date:iso(new Date())});$('fFoto').value='';toast('Foto guardada.')}catch(e){fail(e)}};
+ im.onerror=()=>toast('Não foi possível ler a foto.');im.src=u}
+function delFoto(id){if(confirm('Apagar esta foto?'))deleteDoc(doc(db,'fotos',id)).catch(fail)}
 function addNota(k){const f=D.fichas[k];const t=$('nT').value.trim();if(!t||!f)return;const dono=agSel==='banho'&&$('nDono')&&$('nDono').checked;
  const n={id:newId(),date:$('nD').value||iso(new Date()),txt:t.slice(0,300),ag:agSel,dono:!!dono};f.notas.push(n);f.notas.sort((a,b)=>a.date.localeCompare(b.date));saveF(k);
  if(dono&&f.email)setDoc(doc(db,'notasdono',n.id),{email:f.email,fk:k,ani:f.ani,date:n.date,txt:n.txt}).catch(fail);
  if(dono&&!f.email)toast('Nota guardada, mas sem email do dono na ficha o cliente ainda não a vê.');abrirFicha(k)}
 function delNota(k,i){const f=D.fichas[k];if(!f||!confirm('Apagar esta nota?'))return;const n=f.notas.splice(i,1)[0];saveF(k);if(n&&n.id&&n.dono)deleteDoc(doc(db,'notasdono',n.id)).catch(()=>{});abrirFicha(k)}
 
-Object.assign(window,{agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
+Object.assign(window,{addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
 renderServ();view(curView);renderHome();
 </script>
 </body>
