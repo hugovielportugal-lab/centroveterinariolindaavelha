@@ -40,7 +40,8 @@ td input{padding:6px;width:70px}th{font-size:12px;color:var(--mut)}
 </head>
 <body>
 <div class="demo">VERSÃO DE TESTE · ainda não está em uso. Os dados ficam guardados na base de dados (Europa).</div>
-<header><div><b>Marcações</b><small>Centro Veterinário Linda-a-Velha · Grupo do meu melhor amigo</small></div><div><button id="bArea" onclick="view('area')">Área do cliente</button> <button id="bAdm" onclick="toggleAdm()">Gestão</button> <button id="bOut" class="hid" onclick="sair()">Sair</button></div></header>
+<header><div><b>Marcações</b><small>Centro Veterinário Linda-a-Velha · Grupo do meu melhor amigo</small></div><div><button id="bArea" onclick="view('area')">Área do cliente</button> <button id="bAdm" onclick="toggleAdm()">Gestão</button> <button id="bPw" class="hid" onclick="abrirPw()">Palavra-passe</button> <button id="bOut" class="hid" onclick="sair()">Sair</button></div></header>
+<dialog id="dPw" style="border:0;border-radius:14px;padding:20px;max-width:360px;width:90%"><h3 style="margin-top:0">Definir palavra-passe</h3><div class="small">Assim, noutros aparelhos entra com o email e esta palavra-passe, sem pedir link.</div><label>Nova palavra-passe (mín. 8)</label><input id="pw1" type="password" autocomplete="new-password"><label>Repita</label><input id="pw2" type="password" autocomplete="new-password"><div id="pwM"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="guardaPw()">Guardar</button><button class="btn sec" onclick="$('dPw').close()">Cancelar</button></div></dialog>
 <div id="toast" class="hid"></div>
 <main>
 <!-- CLIENTE -->
@@ -78,7 +79,7 @@ td input{padding:6px;width:70px}th{font-size:12px;color:var(--mut)}
 
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,onAuthStateChanged,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getAuth,onAuthStateChanged,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,signOut,signInWithEmailAndPassword,updatePassword} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getFirestore,doc,collection,setDoc,getDoc,onSnapshot,query,where,writeBatch,deleteDoc,updateDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const FB={apiKey:"AIzaSyDUWxd1JAfXwTaYG6j84ZV7kLOf_qTfeX4",authDomain:"cv-marcacoes.firebaseapp.com",projectId:"cv-marcacoes",storageBucket:"cv-marcacoes.firebasestorage.app",messagingSenderId:"176270187929",appId:"1:176270187929:web:2bd90ac065cf0db305c708"};
@@ -159,7 +160,16 @@ async function pedirLink(purpose){
  M.innerHTML='<div class="mut">A enviar…</div>';
  try{await sendLink(em,purpose);M.innerHTML=`<div class="msg ok">Enviámos um link para <b>${esc(em)}</b>. Abra o email neste dispositivo e clique no link. Se não vir, procure no lixo eletrónico.</div>`}
  catch(e){console.error(e);M.innerHTML='<div class="msg err">Não foi possível enviar o link. Tente daqui a pouco.</div>'}}
-const loginHtml=(purpose,txt)=>`<h2>${purpose==='adm'?'Gestão':'Área do cliente'}</h2><p class="mut">${txt}</p><label>O seu email</label><input id="lgE_${purpose}" type="email" autocomplete="email" value="${esc(localStorage.getItem('cvla_em')||'')}"><button class="btn" style="margin-top:10px" onclick="pedirLink('${purpose}')">Enviar link de entrada</button><div id="lgM_${purpose}"></div>`;
+const loginHtml=(purpose,txt)=>`<h2>${purpose==='adm'?'Gestão':'Área do cliente'}</h2><p class="mut">${txt}</p><label>O seu email</label><input id="lgE_${purpose}" type="email" autocomplete="email" value="${esc(localStorage.getItem('cvla_em')||'')}"><button class="btn" style="margin-top:10px" onclick="pedirLink('${purpose}')">Enviar link de entrada</button><div id="lgM_${purpose}"></div><div class="small" style="margin-top:16px;border-top:1px solid #dde;padding-top:12px"><b>Já definiu uma palavra-passe?</b> Entre com ela:</div><label>Palavra-passe</label><input id="lgP_${purpose}" type="password" autocomplete="current-password"><button class="btn sec" style="margin-top:8px" onclick="entraPw('${purpose}')">Entrar com palavra-passe</button><div id="lgW_${purpose}"></div>`;
+async function entraPw(purpose){const M=$('lgW_'+purpose);const em=($('lgE_'+purpose).value||'').trim().toLowerCase(),pw=$('lgP_'+purpose).value;
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||!pw){M.innerHTML='<div class="msg err">Escreva o email e a palavra-passe.</div>';return}
+ try{await signInWithEmailAndPassword(auth,em,pw);localStorage.setItem('cvla_em',em)}catch(e){M.innerHTML='<div class="msg err">Email ou palavra-passe errados. Se ainda não definiu uma, peça o link de entrada acima e defina-a depois no botão «Palavra-passe».</div>'}}
+function abrirPw(){$('pw1').value='';$('pw2').value='';$('pwM').innerHTML='';$('dPw').showModal()}
+async function guardaPw(){const a=$('pw1').value,b=$('pw2').value,M=$('pwM');
+ if(a.length<8){M.innerHTML='<div class="msg err">Use pelo menos 8 caracteres.</div>';return}
+ if(a!==b){M.innerHTML='<div class="msg err">As duas palavras-passe não são iguais.</div>';return}
+ try{await updatePassword(auth.currentUser,a);$('pw1').value=$('pw2').value='';$('dPw').close();toast('Palavra-passe definida. Já pode entrar com o email e a palavra-passe noutros aparelhos.')}
+ catch(e){console.error(e);M.innerHTML='<div class="msg err">Não foi possível guardar. Saia, peça um novo link de entrada e tente logo a seguir.</div>'}}
 async function sair(){try{await signOut(auth)}catch(e){}location.href=location.pathname}
 
 if(isSignInWithEmailLink(auth,location.href)){
@@ -174,7 +184,7 @@ onAuthStateChanged(auth,async u=>{
  if(u){for(const [k,r] of [['a','admin'],['x','total'],['b','banho']]){try{await getDoc(doc(db,'staffping',k));role=r;break}catch(e){}}isStaff=!!role;
   if(isStaff)startStaff();else startClient()}
  authReady=true;hdr();view(curView);resumePending()});
-function hdr(){$('bOut').classList.toggle('hid',!user);$('fEmW').classList.toggle('hid',!!user)}
+function hdr(){$('bOut').classList.toggle('hid',!user);$('bPw').classList.toggle('hid',!user);$('fEmW').classList.toggle('hid',!!user)}
 function startClient(){
  unsubs.push(onSnapshot(query(collection(db,'marcacoes'),where('email','==',user.email)),s=>{D.bk=s.docs.map(d=>({...d.data(),id:d.id})).filter(okId);refresh()},fail));
  unsubs.push(onSnapshot(query(collection(db,'notasdono'),where('email','==',user.email)),s=>{D.nd=s.docs.map(d=>d.data());refresh()},fail))}
@@ -249,7 +259,7 @@ function toggleAdm(){view(curView==='adm'?'cli':'adm')}
 function gate(){
  if(curView==='area'){
   if(!authReady){$('aLogin').innerHTML='<p class="mut">A verificar…</p>';$('aPanel').classList.add('hid');return}
-  if(!user){$('aLogin').classList.remove('hid');$('aPanel').classList.add('hid');if(!$('lgE_area'))$('aLogin').innerHTML=loginHtml('area','Entre com o seu email. Enviamos-lhe um link, sem palavra-passe. Só precisa de o fazer na primeira vez.')}
+  if(!user){$('aLogin').classList.remove('hid');$('aPanel').classList.add('hid');if(!$('lgE_area'))$('aLogin').innerHTML=loginHtml('area','Entre com o seu email. Enviamos-lhe um link. Depois pode definir uma palavra-passe para entrar noutros aparelhos.')}
   else{$('aLogin').classList.add('hid');$('aPanel').classList.remove('hid');renderArea()}}
  if(curView==='adm'){
   if(!authReady){$('login').innerHTML='<p class="mut">A verificar…</p>';$('panel').classList.add('hid');return}
@@ -389,7 +399,7 @@ function addNota(k){const f=D.fichas[k];const t=$('nT').value.trim();if(!t||!f)r
  if(dono&&!f.email)toast('Nota guardada, mas sem email do dono na ficha o cliente ainda não a vê.');abrirFicha(k)}
 function delNota(k,i){const f=D.fichas[k];if(!f||!confirm('Apagar esta nota?'))return;const n=f.notas.splice(i,1)[0];saveF(k);if(n&&n.id&&n.dono)deleteDoc(doc(db,'notasdono',n.id)).catch(()=>{});abrirFicha(k)}
 
-Object.assign(window,{pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
+Object.assign(window,{entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
 renderServ();view(curView);
 </script>
 </body>
