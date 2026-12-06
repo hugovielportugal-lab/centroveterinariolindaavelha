@@ -298,6 +298,7 @@ async function doBook(s,f){
  blocks({...b}).forEach(o=>w.set(doc(db,'ocupados',o.id),{ag,date:s.date,start:o.start,dur:A.step,bk:id}));
  w.set(doc(db,'avisos',newId()),{ag,t:Date.now(),txt:`${A.confirmar?'Novo PEDIDO de marcação':'Nova marcação online'}: ${f.a} (${f.n}, ${f.t}) · ${nomeS(s.s)} · ${fmt(s.date)} ${toT(s.start)}`.slice(0,380)});
  try{await w.commit()}catch(e){console.error(e);view('cli');$('cMsg').innerHTML='<div class="msg err">Esse horário acabou de ser ocupado ou não foi possível guardar. Escolha outro.</div>';return}
+ if(PUSH_URL)auth.currentUser.getIdToken().then(tk=>fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({novo:id})})).catch(()=>{});
  localStorage.removeItem('cvla_pend');
  try{localStorage.setItem('cvla_cli',JSON.stringify({n:f.n,t:f.t,a:f.a}))}catch(e){}
  ['c2','c3','c4','c5'].forEach(x=>$(x).classList.add('hid'));
@@ -345,7 +346,7 @@ function renderArea(){
    return`<div class="step" style="margin-top:12px">${a.id==='banho'?'Último banho / tosquia':'Última visita ao consultório'}</div>`+(ult?`<div><b>${fmt(ult.date)}</b> · ${esc(nomeS(ult.s))}</div>`:'<div class="mut">Ainda sem visitas.</div>')+(a.id==='banho'?nt.map(n=>`<div class="bk" style="margin-top:6px"><div><b>${fmt(n.date)}</b><div>${esc(n.txt)}</div></div></div>`).join(''):'')}).join('')}
   <button class="btn" style="margin-top:8px" onclick="marcarDaArea('${f.k}')">Nova marcação</button></div>`}).join(''):'<div class="card">Ainda não tem animais registados. Faça a sua primeira marcação em «Ver como cliente»/página inicial.</div>')
   +appCard()+'<button class="btn sec sm" onclick="sair()">Sair</button>'}
-const VAPID='';
+const VAPID='BPqNNrjZnqbMRVvNIIJuZYTzQfGJaogiR_yUDoayo7CxICsm61G2O0lCDtFNmFli9Hcwaqiyv_703f1CubKVgfw';
 let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(curView==='area'&&user)renderArea()});
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),isStand=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function appCard(){const on=localStorage.getItem('cvla_push')==='1';
@@ -433,7 +434,7 @@ const avisoDe=b=>{const f=D.fichas[fkOf(b)];return f&&f.avisos?`<br><b style="co
 const appC={},appP=new Set();
 function carregaApp(l){let n=0;l.forEach(b=>{const e=b.email;if(typeof e!=='string'||e in appC||appP.has(e)||e.length>100||e.includes('/'))return;appP.add(e);n++;
  getDoc(doc(db,'temapp',e)).then(d=>{appC[e]=d.exists()}).catch(()=>{appC[e]=false}).finally(()=>{appP.delete(e);if(!appP.size&&curView==='adm'&&curTab==='Agenda')rAgenda0()})})}
-const PUSH_URL='';
+const PUSH_URL='https://cvla-avisos.marcacoescv.workers.dev';
 function rAgenda0(){
  const bks=D.bk.filter(b=>b.date===agDate&&b.ag===agSel).sort((a,b)=>a.start-b.start);carregaApp(bks);const A=AG(agSel);const nots=D.not.filter(n=>n.ag===agSel).slice(-4).reverse();
  const mb=D.bk.find(x=>x.id===mv);$('tAgenda').innerHTML=(mb?`<div class="card" id="mvCard"><h3 style="margin-top:0">Mudar a hora de ${esc(mb.ani)}</h3><input type="date" id="mvD" value="${esc(mb.date)}" onchange="mvHoras()"><div class="opts" id="mvH" style="margin-top:8px"></div><button class="btn sec sm" style="margin-top:8px" onclick="mvClose()">Fechar</button></div>`:'')+calSem()+`<div class="card"><h3 style="margin-top:0">Avisos de novas marcações</h3><div class="small">Aparecem aqui quando chegam. O envio por email para ${esc(A.email)} ainda não está ligado.</div>${nots.map(n=>`<div class="msg ok" style="margin:6px 0">🔔 ${esc(n.txt)}</div>`).join('')||'<div class="mut">Sem avisos.</div>'}</div><div class="card"><div class="row"><input type="date" id="agD" value="${agDate}" onchange="agDateSet(this.value)"><button class="btn sec sm" onclick="agHoje()">Hoje</button></div>
