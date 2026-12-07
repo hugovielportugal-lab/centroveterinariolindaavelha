@@ -236,3 +236,9 @@ section{padding:56px 0}
 .brevemente{background:#00949C;color:#fff;text-align:center;padding:9px 16px;font-size:.95rem;font-weight:600}
 .tag.breve{background:#00949C;color:#fff;margin-bottom:8px}
 .hero .tag+br{display:none}.hero .tag.breve{display:table;margin-bottom:10px}
+
+.appbar{background:#eaf6f7;border-bottom:1px solid #cfe6e8}
+.appbar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
+.appbar p{margin:0;color:var(--navy);font-size:1rem;line-height:1.4}
+.appbar .btn{flex:0 0 auto;white-space:nowrap}
+@media(max-width:700px){.appbar-in{flex-direction:column;align-items:stretch;text-align:left}.appbar .btn{text-align:center}}
