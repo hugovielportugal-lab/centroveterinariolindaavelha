@@ -338,8 +338,8 @@ function refresh(){
 /* ---------- ÁREA DO CLIENTE ---------- */
 function renderArea(){
  const hoje=iso(new Date());const an={};
- D.bk.forEach(b=>{const k=fkOf(b);(an[k]=an[k]||{k,ani:b.ani,nome:b.nome,tel:b.tel,idade:b.idade,esp:b.esp,p:b.p,bk:[],nd:[]}).bk.push(b)});
- D.nd.forEach(n=>{const k=n.fk;if(!okK(String(k||'')))return;(an[k]=an[k]||{k,ani:n.ani,nome:'',tel:'',bk:[],nd:[]}).nd.push(n)});
+ D.bk.filter(b=>b.email===user.email).forEach(b=>{const k=fkOf(b);(an[k]=an[k]||{k,ani:b.ani,nome:b.nome,tel:b.tel,idade:b.idade,esp:b.esp,p:b.p,bk:[],nd:[]}).bk.push(b)});
+ D.nd.filter(n=>!n.email||n.email===user.email).forEach(n=>{const k=n.fk;if(!okK(String(k||'')))return;(an[k]=an[k]||{k,ani:n.ani,nome:'',tel:'',bk:[],nd:[]}).nd.push(n)});
  const L=Object.values(an);
  $('aPanel').innerHTML=`<h2>Olá${L[0]&&L[0].nome?', '+esc(String(L[0].nome).split(' ')[0]):''}</h2><div class="small" style="margin:-8px 0 12px">Sessão iniciada como ${esc(user.email)}</div>`+(L.length?L.map(f=>{
   const nt=f.nd.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
