@@ -39,6 +39,8 @@ input[type=checkbox]{width:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
 td input{padding:7px;width:70px}th{font-size:12px;color:var(--mut)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;color:var(--navy);font-family:inherit}.tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+#proxBox a{color:var(--teal);font-weight:600;text-decoration:none}
+.sdur{display:block;font-size:11px;font-weight:500;color:var(--mut);margin-top:2px}
 .tabs{margin-bottom:12px}
 #agTabs{display:inline-flex;gap:0;flex-wrap:nowrap;background:#e4edf2;border-radius:12px;padding:4px;margin-bottom:14px}
 #agTabs button{border:0;background:transparent;border-radius:9px;padding:9px 18px;font-size:14px;font-weight:600;color:var(--mut)}
@@ -85,7 +87,7 @@ dialog::backdrop{background:rgba(0,40,69,.5)}
 <main>
 <!-- CLIENTE -->
 <section id="cli">
-<div id="promo"></div><div id="home" class="hid"></div>
+<div id="promo"></div><div id="home" class="hid"></div><div id="proxBox" class="hid"></div>
 <h2 id="hTit">Marque a sua visita</h2>
 <div class="card"><div class="step">1 · Serviço</div><div class="opts" id="oServ"><span class="mut">A carregar…</span></div></div>
 <div class="card hid" id="c2"><div class="step">2 · Peso do animal</div><div class="opts" id="oPeso"></div><div class="small" id="durInfo" style="margin-top:8px"></div></div>
@@ -244,9 +246,15 @@ function startStaff(){
 const ICO={m:'<rect x="8" y="2" width="8" height="13" rx="3"/><path d="M12 6v3M7 15h10v3H7zM9 18v3M12 18v3M15 18v3"/>',t:'<path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>',d:'<path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-2zM6 12V6.5a2.5 2.5 0 0 1 5 0M7 19l-1 2M17 19l1 2"/><circle cx="15" cy="6" r="1"/><circle cx="18" cy="8" r=".9"/><circle cx="18.5" cy="4.5" r=".7"/>',s:'<path d="M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',v:'<path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3a1 1 0 0 1-.7.3H5v-3a1 1 0 0 1 .3-.7L15.5 5.5M9 11l4 4M5 19l-3 3M14 4l6 6"/>',f:'<path d="M9 3h6M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3"/>',h:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>'};
 function icoOf(n){n=n.toLowerCase();return n.includes('máquina')||n.includes('maquina')?ICO.m:n.includes('vacin')?ICO.v:n.includes('anális')||n.includes('analis')?ICO.f:n.includes('check')?ICO.h:n.includes('tosquia')?ICO.t:n.includes('banho')?ICO.d:ICO.s}
 const BREVE=['banho'];
-function renderServ(){
+function proxLivre(){const A=AG('clinica');if(!A||BREVE.includes('clinica'))return null;const sv=C().servicos.find(x=>x.ag==='clinica'&&x.online!==false);if(!sv)return null;const d=dur(sv.id,'all')||30;
+ const hoje=new Date();for(let i=C().antecedenciaDias;i<=C().maxDias;i++){const dt=new Date(hoje);dt.setDate(dt.getDate()+i);const s=iso(dt);if(![1,3,5].includes(dt.getDay()))continue;const L=livres(s,d,'clinica');if(L.length)return{s:sv.id,date:s,t:L[0]}}return null}
+function renderProx(){const E=$('proxBox');if(!E)return;if(!(cfgReady&&ocReady)||curView!=='cli'){E.classList.add('hid');return}
+ const p=proxLivre();const dt=p?new Date(p.date+'T12:00'):null;
+ E.classList.remove('hid');E.innerHTML=`<div class="card" style="border-color:var(--teal)">${p?`<div class="small" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--teal)">Próximo horário livre</div><div style="font-size:20px;font-weight:700;color:var(--navy);margin:4px 0 10px">${DIAS[dt.getDay()]}, ${dt.getDate()}/${dt.getMonth()+1} às ${toT(p.t)}</div><button class="btn" onclick="marcaProx()">Marcar este horário</button>`:'<div class="mut">Sem horários livres nos próximos dias. Ligue-nos: 910 730 466.</div>'}<div class="small" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">Av. 25 de Abril de 1974, n.º 14, Linda-a-Velha · Dr. Miguel Oliveira Pinto<br><a href="tel:+351910730466">Ligar 910 730 466</a> · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Centro+Veterin%C3%A1rio+Linda-a-Velha">Como chegar</a></div></div>`}
+function marcaProx(){const p=proxLivre();if(!p)return;pickS(p.s);pickD(p.date);pickH(p.t)}
+function renderServ(){setTimeout(renderProx,0);
  if(!(cfgReady&&ocReady)){$('oServ').innerHTML='<span class="mut">A carregar…</span>';return}
- $('oServ').innerHTML='<div class="tiles">'+C().agendas.map(a=>{if(BREVE.includes(a.id))return`<div class="gt">${esc(a.nome)}</div><div class="mut" style="grid-column:1/-1;padding:4px 0 10px">Brevemente</div>`;const l=C().servicos.filter(s=>s.ag===a.id&&s.online!==false);return l.length?`<div class="gt">${esc(a.nome)}</div>`+l.map(s=>`<button class="opt tile ${sel.s===s.id?'on':''}" onclick="pickS('${s.id}')"><svg viewBox="0 0 24 24">${icoOf(s.nome)}</svg>${esc(s.nome)}</button>`).join(''):''}).join('')+'</div>'}
+ $('oServ').innerHTML='<div class="tiles">'+C().agendas.map(a=>{if(BREVE.includes(a.id))return`<div class="gt">${esc(a.nome)}</div><div class="mut" style="grid-column:1/-1;padding:4px 0 10px">Brevemente</div>`;const l=C().servicos.filter(s=>s.ag===a.id&&s.online!==false);return l.length?`<div class="gt">${esc(a.nome)}</div>`+l.map(s=>`<button class="opt tile ${sel.s===s.id?'on':''}" onclick="pickS('${s.id}')"><svg viewBox="0 0 24 24">${icoOf(s.nome)}</svg>${esc(s.nome)}${!AG(a.id).usaPeso&&dur(s.id,'all')?`<small class="sdur">${dur(s.id,'all')} min</small>`:''}</button>`).join(''):''}).join('')+'</div>'}
 /* ---------- INÍCIO DO CLIENTE (animais) ---------- */
 let pre=null,petSel=null;
 function meusAnimais(){const an={};if(!user)return[];D.bk.filter(b=>b.email===user.email&&okId(b)).sort((a,b)=>String(a.created||0)-String(b.created||0)||a.date.localeCompare(b.date)).forEach(b=>{an[fkOf(b)]={k:fkOf(b),ani:b.ani,n:b.nome,t:b.tel,ida:b.idade,esp:b.esp,p:b.p}});return Object.values(an)}
@@ -325,7 +333,7 @@ async function resumePending(){
  try{await doBook(p.sel,p.f)}catch(e){fail(e)}}
 
 /* ---------- navegação ---------- */
-function view(v){curView=v;setTimeout(renderPromo,0);$('bAdm').style.display=(isStaff||v==='adm')?'':'none';['cli','adm','area'].forEach(x=>$(x).classList.toggle('hid',x!==v));$('bAdm').textContent=v==='adm'?'Ver como cliente':'Gestão';$('bArea').style.display=v==='area'?'none':'';gate()}
+function view(v){curView=v;setTimeout(renderPromo,0);setTimeout(renderProx,0);$('bAdm').style.display=(isStaff||v==='adm')?'':'none';['cli','adm','area'].forEach(x=>$(x).classList.toggle('hid',x!==v));$('bAdm').textContent=v==='adm'?'Ver como cliente':'Gestão';$('bArea').style.display=v==='area'?'none':'';gate()}
 let stayCli=false;
 function toggleAdm(){stayCli=curView==='adm';view(curView==='adm'?'cli':'adm')}
 function gate(){
@@ -596,7 +604,7 @@ function addNota(k){const f=D.fichas[k];const t=$('nT').value.trim();if(!t||!f)r
  if(dono&&!f.email)toast('Nota guardada, mas sem email do dono na ficha o cliente ainda não a vê.');abrirFicha(k)}
 function delNota(k,i){const f=D.fichas[k];if(!f||!confirm('Apagar esta nota?'))return;const n=f.notas.splice(i,1)[0];saveF(k);if(n&&n.id&&n.dono)deleteDoc(doc(db,'notasdono',n.id)).catch(()=>{});abrirFicha(k)}
 
-Object.assign(window,{delAviso,limpaAvisos,enviaLemb,lembFeito,renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
+Object.assign(window,{marcaProx,delAviso,limpaAvisos,enviaLemb,lembFeito,renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
 renderServ();view(curView);renderHome();
 </script>
 </body>
