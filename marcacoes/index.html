@@ -104,7 +104,7 @@ dialog::backdrop{background:rgba(0,40,69,.5)}
 <div id="login" class="card"></div>
 <div id="panel" class="hid">
 <div class="tabs" id="agTabs"></div><div class="tabs" id="tabs"></div>
-<div id="tAgenda"></div><div id="tFichas" class="hid"></div><div id="tHorario" class="hid"></div><div id="tServicos" class="hid"></div><div id="tDef" class="hid"></div>
+<div id="tAgenda"></div><div id="tFichas" class="hid"></div><div id="tLemb" class="hid"></div><div id="tHorario" class="hid"></div><div id="tServicos" class="hid"></div><div id="tDef" class="hid"></div>
 </div>
 </section>
 </main>
@@ -383,9 +383,9 @@ function marcarDaArea(k){const b=D.bk.find(x=>fkOf(x)===k);view('cli');if(b){$('
 
 /* ---------- GESTÃO ---------- */
 function setAg(id){agSel=id;tab(curTab)}
-function tab(n){if(role==='banho'){n='Agenda';agSel='banho'}curTab=n;$('agTabs').innerHTML=C().agendas.filter(a=>role!=='banho'||a.id==='banho').map(a=>`<button class="${a.id===agSel?'on':''}" onclick="setAg('${a.id}')">${esc(a.nome)}</button>`).join('');['Agenda','Fichas','Horario','Servicos','Def'].forEach(x=>$('t'+x).classList.toggle('hid',x!==n));
- $('tabs').innerHTML=[['Agenda','Agenda'],['Fichas','Fichas dos animais'],['Horario','Horário'],['Servicos','Serviços e tempos'],['Def','Definições']].filter(x=>role!=='banho'||x[0]==='Agenda').map(([k,l])=>`<button class="${k===n?'on':''}" onclick="tab('${k}')">${l}</button>`).join('');
- ({Agenda:rAgenda,Fichas:()=>rFichas(),Horario:rHorario,Servicos:rServicos,Def:rDef})[n]()}
+function tab(n){if(role==='banho'){n='Agenda';agSel='banho'}curTab=n;$('agTabs').innerHTML=C().agendas.filter(a=>role!=='banho'||a.id==='banho').map(a=>`<button class="${a.id===agSel?'on':''}" onclick="setAg('${a.id}')">${esc(a.nome)}</button>`).join('');['Agenda','Fichas','Lemb','Horario','Servicos','Def'].forEach(x=>$('t'+x).classList.toggle('hid',x!==n));
+ $('tabs').innerHTML=[['Agenda','Agenda'],['Fichas','Fichas dos animais'],['Lemb','Próximas datas'],['Horario','Horário'],['Servicos','Serviços e tempos'],['Def','Definições']].filter(x=>role!=='banho'||x[0]==='Agenda').map(([k,l])=>`<button class="${k===n?'on':''}" onclick="tab('${k}')">${l}</button>`).join('');
+ ({Agenda:rAgenda,Fichas:()=>rFichas(),Lemb:rLemb,Horario:rHorario,Servicos:rServicos,Def:rDef})[n]()}
 let agDate=iso(new Date());
 function calClick(e,date){if(e.target.closest('.cb'))return;const el=e.currentTarget,r=el.getBoundingClientRect();const A=AG(agSel);
  let t=(+el.dataset.t0)+(e.clientY-r.top)/(+el.dataset.px);const L=livres(date,A.step,agSel).filter(x=>x<=t&&t<x+A.step);if(!L.length){toast('Esta hora não está livre.');return}novaMarc(date,L[0])}
@@ -539,6 +539,12 @@ function setFichaEmail(k,v){const f=D.fichas[k];if(!f)return;v=v.trim().toLowerC
  const w=writeBatch(db);D.bk.filter(b=>fkOf(b)===k).forEach(b=>w.update(doc(db,'marcacoes',b.id),{email:v}));
  f.notas.filter(n=>n.dono&&n.id).forEach(n=>{if(v)w.set(doc(db,'notasdono',n.id),{email:v,fk:k,ani:f.ani,date:n.date,txt:n.txt,tipo:n.tipo||'',prox:n.prox||'',hora:n.hora||''});else w.delete(doc(db,'notasdono',n.id))});
  w.commit().catch(fail)}
+function rLemb(){const hoje=iso(new Date()),lim=new Date();lim.setDate(lim.getDate()+30);const l30=iso(lim);const L=[];
+ Object.entries(D.fichas).forEach(([k,f])=>(f.notas||[]).forEach(n=>{if(n.prox&&n.id)L.push({k,f,n})}));L.sort((a,b)=>a.n.prox.localeCompare(b.n.prox));
+ const lin=x=>{const f=x.f,n=x.n,tel=String(f.tel||'').replace(/\D/g,'');return`<div class="bk"><div><b>${fmt(n.prox)}</b> · ${esc(f.ani)} <span class="small">(${esc(f.nome||'')})</span><div>${esc(n.tipo||'Visita')}${n.txt?' · '+esc(n.txt):''}</div><div class="small">Última: ${fmt(n.date)} ${f.email?'· 🔔 aviso automático 7 dias antes':'· sem email na ficha, ligue ou escreva'}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">${tel?`<a class="btn sec sm" href="tel:${tel}">Ligar</a><a class="btn sec sm" target="_blank" rel="noopener" href="https://wa.me/${tel.length===9?'351'+tel:tel}">WhatsApp</a>`:''}<button class="btn sec sm" onclick="abrirFicha('${x.k}')">Ficha</button><button class="btn sm" onclick="lembFeito('${x.k}','${n.id}')">Já tratado</button></div></div>`};
+ const g=(t,a)=>a.length?`<h3>${t} (${a.length})</h3>`+a.map(lin).join(''):'';
+ $('tLemb').innerHTML=`<div class="card"><h2 style="margin-top:0">Próximas datas</h2><div class="small">Vacinas e consultas a vencer, tiradas do histórico dos animais. 7 dias antes, o cliente com a app recebe um aviso automático.</div>`+(L.length?g('Atrasadas',L.filter(x=>x.n.prox<hoje))+g('Nos próximos 30 dias',L.filter(x=>x.n.prox>=hoje&&x.n.prox<=l30))+g('Mais tarde',L.filter(x=>x.n.prox>l30)):'<div class="mut" style="margin-top:10px">Ainda sem datas. Ao registar uma vacina ou consulta na ficha, ponha a «Próxima data».</div>')+'</div>'}
+function lembFeito(k,id){const f=D.fichas[k];if(!f)return;const n=(f.notas||[]).find(x=>x.id===id);if(!n||!confirm('Marcar como tratado? Deixa de aparecer nesta lista.'))return;n.prox='';saveF(k);if(n.dono&&f.email)setDoc(doc(db,'notasdono',n.id),{email:f.email,fk:k,ani:f.ani,date:n.date,txt:n.txt,tipo:n.tipo||'',prox:'',hora:n.hora||''}).catch(fail);rLemb()}
 function rFichas(q){q=(q||'').toLowerCase();const l=Object.entries(D.fichas).filter(([k,f])=>!q||(f.ani+' '+f.nome+' '+f.tel).toLowerCase().includes(q)).sort((a,b)=>String(a[1].ani).localeCompare(String(b[1].ani)));
  $('tFichas').innerHTML=`<div class="card"><input id="fq" placeholder="Procurar animal, dono ou telemóvel" value="${esc(q)}" oninput="rFichas(this.value);$('fq').focus()"><div style="margin-top:10px">${l.map(([k,f])=>`<div class="bk"><div><b>${esc(f.ani)}</b>${f.avisos?' <span style="color:#c0392b">⚠</span>':''}<div class="mut">${esc(f.nome)} · ${esc(f.tel)}${f.esp?' · '+esc(f.esp):''}${f.idade?' · '+esc(f.idade):''}${f.peso?' · '+esc(nomeP(f.peso)):''}</div></div><button class="btn sec sm" onclick="abrirFicha('${k}')">Abrir</button></div>`).join('')||'<span class="mut">Ainda não há fichas. Criam-se sozinhas quando há uma marcação.</span>'}</div></div>
  <div class="card"><h3 style="margin-top:0">Criar ficha nova</h3><div class="row"><input id="nN" placeholder="Nome e apelido do dono"><input id="nTel" placeholder="Telemóvel"><input id="nA" placeholder="Nome do animal"><input id="nI" placeholder="Idade"></div>
@@ -574,7 +580,7 @@ function addNota(k){const f=D.fichas[k];const t=$('nT').value.trim();if(!t||!f)r
  if(dono&&!f.email)toast('Nota guardada, mas sem email do dono na ficha o cliente ainda não a vê.');abrirFicha(k)}
 function delNota(k,i){const f=D.fichas[k];if(!f||!confirm('Apagar esta nota?'))return;const n=f.notas.splice(i,1)[0];saveF(k);if(n&&n.id&&n.dono)deleteDoc(doc(db,'notasdono',n.id)).catch(()=>{});abrirFicha(k)}
 
-Object.assign(window,{renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
+Object.assign(window,{lembFeito,renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
 renderServ();view(curView);renderHome();
 </script>
 </body>
