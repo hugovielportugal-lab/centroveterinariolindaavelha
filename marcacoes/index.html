@@ -70,7 +70,7 @@ dialog::backdrop{background:rgba(0,40,69,.5)}
 
 <header><div class="lg"><img src="icon-192.png" alt=""><div><b>Centro Veterinário Linda-a-Velha</b><small>Marcações</small></div></div><div><button id="bArea" onclick="view('area')">Área do cliente</button> <button id="bAdm" style="display:none" onclick="toggleAdm()">Gestão</button> <button id="bPw" class="hid" onclick="abrirPw()">Palavra-passe</button> <button id="bOut" class="hid" onclick="sair()">Sair</button></div></header>
 <dialog id="dEm" style="border:0;border-radius:14px;padding:20px;max-width:360px;width:90%"><h3 style="margin-top:0">Quase lá</h3><div class="small">Abriu o link noutro navegador. Escreva o email para onde o recebeu, para concluir a entrada.</div><label>O seu email</label><input id="emIn" type="email" autocomplete="email"><button class="btn" style="margin-top:12px" onclick="emOk()">Continuar</button></dialog>
-<dialog id="dPw" style="border:0;border-radius:14px;padding:20px;max-width:360px;width:90%"><h3 style="margin-top:0">Definir palavra-passe</h3><div class="small">Assim, noutros aparelhos entra com o email e esta palavra-passe, sem pedir link.</div><label>Nova palavra-passe (mín. 8)</label><input id="pw1" type="password" autocomplete="new-password"><label>Repita</label><input id="pw2" type="password" autocomplete="new-password"><div id="pwM"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="guardaPw()">Guardar</button><button class="btn sec" onclick="$('dPw').close()">Cancelar</button></div></dialog>
+<dialog id="dPw" style="border:0;border-radius:14px;padding:20px;max-width:360px;width:90%"><h3 style="margin-top:0">Escolha a sua palavra-passe</h3><div class="small">Escolha a sua palavra-passe. Da próxima vez entra só com o email e ela, sem pedir link.</div><label>Nova palavra-passe (mín. 8)</label><input id="pw1" type="password" autocomplete="new-password"><label>Repita</label><input id="pw2" type="password" autocomplete="new-password"><div id="pwM"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="guardaPw()">Guardar</button><button class="btn sec" onclick="$('dPw').close()">Mais tarde</button></div></dialog>
 <dialog id="dNova" style="border:0;border-radius:16px;padding:20px;max-width:440px;width:94%"><div id="nvB"></div></dialog>
 <dialog id="dLote" style="border:0;border-radius:16px;padding:20px;max-width:460px;width:94%"><div id="lB"></div></dialog>
 <div id="toast" class="hid"></div>
@@ -193,10 +193,10 @@ async function pedirLink(purpose){
  M.innerHTML='<div class="mut">A enviar…</div>';
  try{await sendLink(em,purpose);M.innerHTML=`<div class="msg ok">Enviámos um link para <b>${esc(em)}</b>. Abra o email neste dispositivo e clique no link. Se não vir, procure no lixo eletrónico.</div>`}
  catch(e){console.error(e);M.innerHTML='<div class="msg err">Não foi possível enviar o link. Tente daqui a pouco.</div>'}}
-const loginHtml=(purpose,txt)=>`<h2>${purpose==='adm'?'Gestão':'Área do cliente'}</h2><p class="mut">${txt}</p><label>O seu email</label><input id="lgE_${purpose}" type="email" autocomplete="email" value="${esc(localStorage.getItem('cvla_em')||'')}"><button class="btn" style="margin-top:10px" onclick="pedirLink('${purpose}')">Enviar link de entrada</button><div id="lgM_${purpose}"></div><div class="small" style="margin-top:16px;border-top:1px solid #dde;padding-top:12px"><b>Já definiu uma palavra-passe?</b> Entre com ela:</div><label>Palavra-passe</label><input id="lgP_${purpose}" type="password" autocomplete="current-password"><button class="btn sec" style="margin-top:8px" onclick="entraPw('${purpose}')">Entrar com palavra-passe</button><div id="lgW_${purpose}"></div>`;
+const loginHtml=(purpose,txt)=>`<h2>${purpose==='adm'?'Gestão':'Área do cliente'}</h2><p class="mut">${txt}</p><label>O seu email</label><input id="lgE_${purpose}" type="email" autocomplete="email" value="${esc(localStorage.getItem('cvla_em')||'')}"><label>Palavra-passe</label><input id="lgP_${purpose}" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')entraPw('${purpose}')"><button class="btn" style="margin-top:10px" onclick="entraPw('${purpose}')">Entrar</button><div id="lgW_${purpose}"></div><div class="small" style="margin-top:16px;border-top:1px solid #dde;padding-top:12px"><b>Primeira vez, ou esqueceu a palavra-passe?</b> Enviamos um link para o seu email. Depois de entrar, escolhe uma palavra-passe nova.</div><button class="btn sec" style="margin-top:8px" onclick="pedirLink('${purpose}')">Enviar link por email</button><div id="lgM_${purpose}"></div>`
 async function entraPw(purpose){const M=$('lgW_'+purpose);const em=($('lgE_'+purpose).value||'').trim().toLowerCase(),pw=$('lgP_'+purpose).value;
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||!pw){M.innerHTML='<div class="msg err">Escreva o email e a palavra-passe.</div>';return}
- try{await signInWithEmailAndPassword(auth,em,pw);localStorage.setItem('cvla_em',em)}catch(e){M.innerHTML='<div class="msg err">Email ou palavra-passe errados. Se ainda não definiu uma, peça o link de entrada acima e defina-a depois no botão «Palavra-passe».</div>'}}
+ try{await signInWithEmailAndPassword(auth,em,pw);localStorage.setItem('cvla_em',em)}catch(e){M.innerHTML='<div class="msg err">Email ou palavra-passe errados. Se não se lembra, toque em «Enviar link por email» mais abaixo e escolha uma nova.</div>'}}
 function abrirPw(){$('pw1').value='';$('pw2').value='';$('pwM').innerHTML='';$('dPw').showModal()}
 async function guardaPw(){const a=$('pw1').value,b=$('pw2').value,M=$('pwM');
  if(a.length<8){M.innerHTML='<div class="msg err">Use pelo menos 8 caracteres.</div>';return}
@@ -209,7 +209,7 @@ function pedeEmail(){return new Promise(res=>{const d=$('dEm');$('emIn').value='
 if(isSignInWithEmailLink(auth,location.href)){
  let em=localStorage.getItem('cvla_em');if(!em)em=await pedeEmail();
  curView=localStorage.getItem('cvla_purpose')||'cli';
- try{await signInWithEmailLink(auth,(em||'').trim().toLowerCase(),location.href);localStorage.removeItem('cvla_purpose')}
+ try{await signInWithEmailLink(auth,(em||'').trim().toLowerCase(),location.href);localStorage.removeItem('cvla_purpose');localStorage.setItem('cvla_pwask','1')}
  catch(e){console.error(e);toast('O link já não é válido. Peça um novo.')}
  history.replaceState(null,'',location.pathname)}
 
@@ -217,7 +217,7 @@ onAuthStateChanged(auth,async u=>{
  stop();user=u;isStaff=false;role='';D.eq=[];D.bk=[];D.fichas={};D.not=[];D.nd=[];fReady=false;
  if(u){for(const [k,r] of [['a','admin'],['x','total'],['b','banho']]){try{await getDoc(doc(db,'staffping',k));role=r;break}catch(e){}}isStaff=!!role;if(isStaff&&curView==='cli'&&!stayCli)curView='adm';
   if(isStaff)startStaff();else startClient()}
- authReady=true;hdr();view(curView);renderPromo();resumePending()});
+ authReady=true;hdr();view(curView);renderPromo();resumePending();if(u&&localStorage.getItem('cvla_pwask')==='1'){localStorage.removeItem('cvla_pwask');abrirPw()}});
 function hdr(){$('bAdm').style.display=(isStaff||curView==='adm')?'':'none';$('bOut').classList.toggle('hid',!user);$('bPw').classList.toggle('hid',!user);$('fEmW').classList.toggle('hid',!!user)}
 function startClient(){
  unsubs.push(onSnapshot(query(collection(db,'marcacoes'),where('email','==',user.email)),s=>{D.bk=s.docs.map(d=>({...d.data(),id:d.id})).filter(okId);refresh()},fail));
@@ -323,11 +323,11 @@ function toggleAdm(){stayCli=curView==='adm';view(curView==='adm'?'cli':'adm')}
 function gate(){
  if(curView==='area'){
   if(!authReady){$('aLogin').innerHTML='<p class="mut">A verificar…</p>';$('aPanel').classList.add('hid');return}
-  if(!user){$('aLogin').classList.remove('hid');$('aPanel').classList.add('hid');if(!$('lgE_area'))$('aLogin').innerHTML=loginHtml('area','Entre com o seu email. Enviamos-lhe um link. Depois pode definir uma palavra-passe para entrar noutros aparelhos.')}
+  if(!user){$('aLogin').classList.remove('hid');$('aPanel').classList.add('hid');if(!$('lgE_area'))$('aLogin').innerHTML=loginHtml('area','Entre com o seu email e a palavra-passe.')}
   else{$('aLogin').classList.add('hid');$('aPanel').classList.remove('hid');renderArea()}}
  if(curView==='adm'){
   if(!authReady){$('login').innerHTML='<p class="mut">A verificar…</p>';$('panel').classList.add('hid');return}
-  if(!user){$('login').classList.remove('hid');$('panel').classList.add('hid');if(!$('lgE_adm'))$('login').innerHTML=loginHtml('adm','Só para a equipa. Entre com o seu email: enviamos-lhe um link.')}
+  if(!user){$('login').classList.remove('hid');$('panel').classList.add('hid');if(!$('lgE_adm'))$('login').innerHTML=loginHtml('adm','Só para a equipa. Entre com o seu email e a palavra-passe.')}
   else if(!isStaff){$('login').classList.remove('hid');$('panel').classList.add('hid');$('login').innerHTML=`<h2>Gestão</h2><div class="msg err">A conta <b>${esc(user.email)}</b> não tem acesso à Gestão.</div><button class="btn sec" onclick="sair()">Sair</button>`}
   else{$('login').classList.add('hid');$('panel').classList.remove('hid');tab(curTab)}}}
 function refresh(){
