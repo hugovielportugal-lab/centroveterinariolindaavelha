@@ -124,7 +124,7 @@ import {getMessaging,getToken,isSupported} from 'https://www.gstatic.com/firebas
 import {getFirestore,doc,collection,setDoc,getDoc,onSnapshot,query,where,writeBatch,deleteDoc,updateDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const FB={apiKey:"AIzaSyDUWxd1JAfXwTaYG6j84ZV7kLOf_qTfeX4",authDomain:"cv-marcacoes.firebaseapp.com",projectId:"cv-marcacoes",storageBucket:"cv-marcacoes.firebasestorage.app",messagingSenderId:"176270187929",appId:"1:176270187929:web:2bd90ac065cf0db305c708"};
-const app=initializeApp(FB),auth=getAuth(app),db=getFirestore(app);
+const app=initializeApp(FB),auth=getAuth(app),db=getFirestore(app);try{auth.languageCode='pt-PT'}catch(e){}
 
 const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const HB={1:[['10:00','13:00'],['14:00','19:00']],2:[['10:00','13:00'],['14:00','19:00']],3:[['10:00','13:00'],['14:00','19:00']],4:[['10:00','13:00'],['14:00','19:00']],5:[['10:00','13:00'],['14:00','19:00']],6:[['10:00','13:00'],['14:00','19:00']],0:[]};
