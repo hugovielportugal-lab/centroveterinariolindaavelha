@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#062a4d"><link rel="apple-touch-icon" href="icon-192.png"><title>Marcações · Centro Veterinário Linda-a-Velha</title>
+<style>
+@font-face{font-family:Montserrat;font-weight:400;font-display:swap;src:url(montserrat-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:600;font-display:swap;src:url(montserrat-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:700;font-display:swap;src:url(montserrat-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:800;font-display:swap;src:url(montserrat-latin-800-normal.woff2) format("woff2")}
+:root{--navy:#002845;--teal:#00949C;--tealD:#007a82;--bg:#f2f8f9;--line:#d9e6e8;--ink:#1a1a1a;--mut:#5d7482;--ok:#1b8a4b;--bad:#c0392b;--r:16px}
+*{box-sizing:border-box}body{margin:0;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:16px}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 2px 14px rgba(0,40,69,.25)}
+header .lg{display:flex;align-items:center;gap:12px}header .lg img{width:44px;height:44px;border-radius:50%;background:#fff}
+header b{font-size:17px;font-weight:800;display:block;line-height:1.2}header small{display:block;color:#7fe0e5;font-weight:600;font-size:12px}
+header button{background:transparent;border:1.5px solid #ffffff80;color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+header button:hover{background:#ffffff1f}
+.demo{background:#fff3cd;color:#6b5200;text-align:center;font-size:12px;padding:6px 10px}
+main{max-width:720px;margin:0 auto;padding:28px 18px 48px}
+h2{font-size:clamp(1.5rem,5vw,2rem);line-height:1.2;font-weight:800;color:var(--navy);margin:6px 0 18px}h3{font-size:1rem;font-weight:700;color:var(--navy);margin:20px 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:16px}
+.step{font-size:12px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;color:var(--navy);font-family:inherit;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--teal)}.opt.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.opt[disabled]{opacity:.4;cursor:not-allowed}
+.day{min-width:84px;text-align:center;border-radius:14px}.day small{display:block;font-size:11px;opacity:.8;font-weight:400}
+label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--teal)}
+input[type=checkbox]{width:auto}
+.btn{background:var(--teal);color:#fff;border:2px solid transparent;border-radius:999px;padding:13px 26px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:hover{background:#00a8b1}.btn.sec{background:#fff;color:var(--navy);border:2px solid var(--line)}.btn.sec:hover{border-color:var(--teal)}.btn.red{background:var(--bad)}.btn.sm{padding:7px 14px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:wait}
+.hid{display:none}.msg{padding:14px 16px;border-radius:14px;margin:12px 0;font-size:14px}.msg.ok{background:#e6f6ec;color:#14683a}.msg.err{background:#fdecea;color:#8c2b20}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td input{padding:7px;width:70px}th{font-size:12px;color:var(--mut)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;color:var(--navy);font-family:inherit}.tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.bk{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:#fff}
+.bk b{font-size:15px;color:var(--navy)}.mut{color:var(--mut);font-size:13px}
+.small{font-size:12px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;max-width:90%;z-index:9;box-shadow:0 8px 24px rgba(0,40,69,.3)}
+#oServ{display:block}#home{margin-bottom:22px}
+#home .pets{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.pet{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px 8px 8px;font:600 14px Montserrat,sans-serif;color:var(--navy);cursor:pointer}
+.pet i{width:32px;height:32px;border-radius:50%;background:#e3f4f5;color:var(--teal);display:grid;place-items:center;font-style:normal;font-weight:800}
+.pet.on{background:var(--navy);border-color:var(--navy);color:#fff}.pet.on i{background:#ffffff26;color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:6px}
+.tile{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:8px;text-align:center;border-radius:18px!important;padding:16px 8px!important;font-size:13px!important;line-height:1.3;white-space:normal}
+.tile svg{width:56px;height:56px;padding:10px;box-sizing:border-box;border-radius:16px;background:#e2f3f3;stroke:#0b6f78;fill:rgba(14,165,176,.14);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:.15s}.tile{font-weight:600!important;color:var(--navy,#062a4d)!important;box-shadow:0 1px 2px rgba(6,42,77,.06)}.tile.on svg{stroke:#fff;fill:rgba(255,255,255,.2);background:rgba(255,255,255,.18)}.tile.on{color:#fff!important}
+.gt{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--mut);margin:8px 0 0}
+#fFotos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.ft img{width:100%;border-radius:10px;display:block;cursor:pointer}.ft button{margin-top:4px}
+#sem{display:flex;border:1px solid var(--line);border-radius:14px;overflow:auto;background:#fff;max-height:70vh}
+#sem .hc{flex:0 0 38px;position:sticky;left:0;background:#fff;z-index:3;border-right:1px solid var(--line)}
+#sem .hc div{position:absolute;right:4px;font-size:10px;color:var(--mut);transform:translateY(-6px)}
+#sem .col{flex:1 0 88px;position:relative;border-left:1px solid var(--line);background:#e9eff1}
+#sem .cab{position:sticky;top:0;z-index:4;background:#fff;text-align:center;font-size:12px;font-weight:700;color:var(--navy);padding:5px 2px;border-bottom:1px solid var(--line);height:36px;cursor:pointer;line-height:1.2}
+#sem .cab small{display:block;font-weight:400;color:var(--mut);font-size:10px}#sem .cab.on{background:var(--navy);color:#fff}#sem .cab.on small{color:#9fe5ea}#sem .cab.hj small{color:var(--teal);font-weight:700}
+#sem .jan{position:absolute;left:0;right:0;background:#fff}
+#sem .ln{position:absolute;left:0;right:0;border-top:1px solid #edf2f4}
+.cb{position:absolute;left:2px;right:2px;border-radius:8px;padding:3px 5px;font-size:11px;line-height:1.25;overflow:hidden;cursor:pointer;background:#d6f0f2;border-left:4px solid var(--teal);color:var(--navy);z-index:2}
+.cb.pd{background:#fff0d6;border-left-color:#e09a1a}.cb.ok{background:#dff3e6;border-left-color:#1e9d55}.cb b{display:block}
+dialog::backdrop{background:rgba(0,40,69,.5)}
+</style>
+</head>
+<body>
+<header><div class="lg"><img src="icon-192.png" alt=""><div><b>Centro Veterinário Linda-a-Velha</b><small>Marcações</small></div></div><div><button id="bArea" onclick="view('area')">Área do cliente</button> <button id="bAdm" style="display:none" onclick="toggleAdm()">Gestão</button> <button id="bPw" class="hid" onclick="abrirPw()">Palavra-passe</button> <button id="bOut" class="hid" onclick="sair()">Sair</button></div></header>
+<dialog id="dEm" style="border:0;border-radius:14px;padding:20px;max-width:360px;width:90%"><h3 style="margin-top:0">Quase lá</h3><div class="small">Abriu o link noutro navegador. Escreva o email para onde o recebeu, para concluir a entrada.</div><label>O seu email</label><input id="emIn" type="email" autocomplete="email"><button class="btn" style="margin-top:12px" onclick="emOk()">Continuar</button></dialog>
+<dialog id="dPw" style="border:0;border-radius:14px;padding:20px;max-width:360px;width:90%"><h3 style="margin-top:0">Definir palavra-passe</h3><div class="small">Assim, noutros aparelhos entra com o email e esta palavra-passe, sem pedir link.</div><label>Nova palavra-passe (mín. 8)</label><input id="pw1" type="password" autocomplete="new-password"><label>Repita</label><input id="pw2" type="password" autocomplete="new-password"><div id="pwM"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="guardaPw()">Guardar</button><button class="btn sec" onclick="$('dPw').close()">Cancelar</button></div></dialog>
+<dialog id="dNova" style="border:0;border-radius:16px;padding:20px;max-width:440px;width:94%"><div id="nvB"></div></dialog>
+<dialog id="dLote" style="border:0;border-radius:16px;padding:20px;max-width:460px;width:94%"><div id="lB"></div></dialog>
+<div id="toast" class="hid"></div>
+<main>
+<!-- CLIENTE -->
+<section id="cli">
+<div id="home" class="hid"></div>
+<h2 id="hTit">Marque a sua visita</h2>
+<div class="card"><div class="step">1 · Serviço</div><div class="opts" id="oServ"><span class="mut">A carregar…</span></div></div>
+<div class="card hid" id="c2"><div class="step">2 · Peso do animal</div><div class="opts" id="oPeso"></div><div class="small" id="durInfo" style="margin-top:8px"></div></div>
+<div class="card hid" id="c3"><div class="step">3 · Dia</div><div id="aviso" class="msg ok hid" style="margin:0 0 10px">Um elemento da nossa equipa vai contactá-lo para confirmar a marcação.</div><div class="opts" id="oDia"></div></div>
+<div class="card hid" id="c4"><div class="step">4 · Hora</div><div class="opts" id="oHora"></div></div>
+<div class="card hid" id="c5"><div class="step">5 · Os seus dados</div>
+<label>O seu nome (primeiro e último)</label><input id="fNome" autocomplete="name" maxlength="80">
+<label>Telemóvel</label><input id="fTel" inputmode="tel" autocomplete="tel" maxlength="30">
+<div id="fEmW"><label>O seu email</label><input id="fEm" type="email" autocomplete="email" maxlength="120"><div class="small">Enviamos-lhe um link para confirmar que é você. Só na primeira vez; depois fica com a sessão iniciada.</div></div>
+<label>Nome do animal</label><input id="fAni" maxlength="60"><label>Idade do animal</label><input id="fIda" placeholder="Ex.: 3 anos" maxlength="30"><label>O animal é</label><select id="fEsp"><option>Cão</option><option>Gato</option><option>Outro (exótico)</option></select>
+<label>Observações (opcional)</label><textarea id="fObs" rows="2" maxlength="300" placeholder="Ex.: nervoso, tem nós no pelo…"></textarea>
+<label style="font-weight:400"><input type="checkbox" id="fRgpd"> Aceito que o Centro Veterinário Linda-a-Velha guarde estes dados só para gerir esta marcação.</label>
+<div id="cMsg"></div>
+<button class="btn" id="bConf" onclick="confirmar()" style="margin-top:8px">Confirmar marcação</button></div>
+<div id="done"></div>
+</section>
+
+<section id="area" class="hid">
+<div id="aLogin" class="card"></div>
+<div id="aPanel" class="hid"></div>
+</section>
+<!-- GESTÃO -->
+<section id="adm" class="hid">
+<div id="login" class="card"></div>
+<div id="panel" class="hid">
+<div class="tabs" id="agTabs"></div><div class="tabs" id="tabs"></div>
+<div id="tAgenda"></div><div id="tFichas" class="hid"></div><div id="tHorario" class="hid"></div><div id="tServicos" class="hid"></div><div id="tDef" class="hid"></div>
+</div>
+</section>
+</main>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,signOut,signInWithEmailAndPassword,updatePassword} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getMessaging,getToken,isSupported} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js';
+import {getFirestore,doc,collection,setDoc,getDoc,onSnapshot,query,where,writeBatch,deleteDoc,updateDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const FB={apiKey:"AIzaSyDUWxd1JAfXwTaYG6j84ZV7kLOf_qTfeX4",authDomain:"cv-marcacoes.firebaseapp.com",projectId:"cv-marcacoes",storageBucket:"cv-marcacoes.firebasestorage.app",messagingSenderId:"176270187929",appId:"1:176270187929:web:2bd90ac065cf0db305c708"};
+const app=initializeApp(FB),auth=getAuth(app),db=getFirestore(app);
+
+const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const HB={1:[['10:00','13:00'],['14:00','19:00']],2:[['10:00','13:00'],['14:00','19:00']],3:[['10:00','13:00'],['14:00','19:00']],4:[['10:00','13:00'],['14:00','19:00']],5:[['10:00','13:00'],['14:00','19:00']],6:[['10:00','13:00'],['14:00','19:00']],0:[]};
+const HC=[['15:00','19:00']];
+const DEF={cancelHoras:24,antecedenciaDias:1,maxDias:30,fechados:[],
+ agendas:[
+  {id:'banho',nome:'Banho e tosquia',usaPeso:true,step:90,email:'marcacoes@centroveterinariolindaavelha.pt',horario:HB},
+  {id:'clinica',nome:'Consultas e exames',usaPeso:false,confirmar:true,step:30,email:'marcacoes@centroveterinariolindaavelha.pt',horario:{1:HC,2:HC,3:HC,4:HC,5:[['10:00','14:00']],6:[],0:[]}}],
+ servicos:[{id:'bm',ag:'banho',nome:'Banho e tosquia à máquina'},{id:'bt',ag:'banho',nome:'Banho e tosquia à tesoura'},{id:'bc',ag:'banho',nome:'Banho pelo curto'},{id:'bh',ag:'banho',nome:'Banho pelo comprido com higiénica'},{id:'bl',ag:'banho',nome:'Banho pelo comprido (só banho)'},
+  {id:'cc',ag:'clinica',nome:'Consulta'},{id:'ck',ag:'clinica',nome:'Check-up'},{id:'cv',ag:'clinica',nome:'Consulta de vacinação'},{id:'ca',ag:'clinica',nome:'Análises'},{id:'cs',ag:'clinica',online:false,nome:'Reavaliação (só a equipa marca)'},{id:'cd',ag:'clinica',online:false,nome:'Desparasitação (só a equipa marca)'}],
+ pesos:[{id:'p1',nome:'Menos de 10 kg'},{id:'p2',nome:'10 a 20 kg'},{id:'p3',nome:'20 a 30 kg'},{id:'p4',nome:'30 a 40 kg'},{id:'p5',nome:'40 a 50 kg'},{id:'p6',nome:'50 kg ou mais'}],
+ // minutos (valores provisórios: ajustar na Gestão)
+ dur:{bm:{p1:90,p2:90,p3:105,p4:120,p5:135,p6:150},bt:{p1:105,p2:120,p3:135,p4:150,p5:165,p6:180},bc:{p1:60,p2:60,p3:75,p4:90,p5:105,p6:120},bh:{p1:75,p2:90,p3:105,p4:120,p5:135,p6:150},bl:{p1:60,p2:75,p3:90,p4:105,p5:120,p6:135},
+  cc:{all:20},cv:{all:20},cs:{all:20},ck:{all:40},ca:{all:20},cd:{all:20}}
+};
+
+/* ---------- estado ---------- */
+const $=id=>document.getElementById(id);
+let user=null,isStaff=false,role='',authReady=false,cfgReady=false,ocReady=false,fReady=false,cfgMissing=false;
+let curView=location.hash==='#gestao'?'adm':'cli',agSel='banho',curTab='Agenda',mv=null,sel={};
+let D={cfg:structuredClone(DEF),oc:[],bk:[],fichas:{},not:[],nd:[]};
+let unsubs=[];const stop=()=>{unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]};
+let readyRes;const ready=new Promise(r=>readyRes=r);
+const chkReady=()=>{if(cfgReady&&ocReady)readyRes()};
+const C=()=>D.cfg;
+const AG=id=>C().agendas.find(a=>a.id===id)||C().agendas[0];
+const svc=id=>C().servicos.find(x=>x.id===id)||{};
+const durOf=(sv,p)=>AG(svc(sv).ag).usaPeso?dur(sv,p):dur(sv,'all');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toMin=t=>{const[a,b]=String(t).split(':').map(Number);return a*60+b};
+const toT=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt=s=>{const d=new Date(s+'T12:00');return isNaN(d)?'?':DIAS[d.getDay()]+', '+d.getDate()+'/'+(d.getMonth()+1)};
+const dur=(s,p)=>+((C().dur[s]||{})[p]||0);
+const nomeS=id=>(C().servicos.find(x=>x.id===id)||{}).nome||'Serviço';
+const nomeP=id=>(C().pesos.find(x=>x.id===id)||{}).nome||'';
+const ocup=(d,ag)=>{const st=AG(ag).step;return Math.ceil(d/st)*st};
+const newId=()=>'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const okId=b=>/^[A-Za-z0-9_-]{1,40}$/.test(b.id);
+const okK=k=>/^[A-Za-z0-9%._~!*()-]{1,500}$/.test(k);
+// chave da ficha: telefone + nome do animal (segura para HTML e para id de documento)
+const fk=(t,a)=>encodeURIComponent(String(t).replace(/\D/g,'')+'|'+String(a).trim().toLowerCase()).replace(/'/g,'%27');
+const fkOf=b=>fk(b.tel||'',b.ani||'');
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.remove('hid');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hid'),6000)};
+const fail=e=>{console.error(e);toast('Não foi possível guardar ('+((e&&e.code)||'erro')+'). Tente outra vez.')};
+const blocks=b=>{const st=AG(b.ag).step,o=[];for(let t=b.start;t<b.start+b.dur;t+=st)o.push({id:b.ag+'_'+b.date+'_'+t,start:t});return o};
+
+/* ---------- disponibilidade (usa só os blocos ocupados, sem dados pessoais) ---------- */
+function livres(date,d0,ag,ign){
+ const A=AG(ag),d=ocup(d0,ag);
+ const dt=new Date(date+'T12:00');if(C().fechados.includes(date))return[];
+ const jan=A.horario[dt.getDay()]||[];const oc=D.oc.filter(b=>b.date===date&&b.ag===ag&&b.bk!==ign);const out=[];
+ jan.forEach(([a,z])=>{for(let t=toMin(a);t+d<=toMin(z);t+=A.step){
+  if(!oc.some(b=>t<b.start+b.dur&&b.start<t+d))out.push(t)}});
+ return out}
+
+/* ---------- configuração ---------- */
+let svT;
+function saveCfg(){clearTimeout(svT);svT=setTimeout(()=>{if(!isStaff||role==='banho')return;setDoc(doc(db,'config','main'),{json:JSON.stringify(D.cfg),v:Date.now()}).catch(fail)},400)}
+const save=saveCfg;
+onSnapshot(doc(db,'config','main'),s=>{cfgReady=true;cfgMissing=!s.exists();
+ if(s.exists()){try{D.cfg=Object.assign(structuredClone(DEF),JSON.parse(s.data().json));D.cfg.agendas.forEach(a=>{if(a.id==='clinica'&&a.nome==='Consultório')a.nome='Consultas e exames'})}catch(e){}}
+ else if(isStaff){saveCfg()}
+ chkReady();renderServ();refresh()},e=>{cfgReady=true;chkReady();renderServ()});
+onSnapshot(query(collection(db,'ocupados'),where('date','>=',iso(new Date()))),s=>{ocReady=true;D.oc=s.docs.map(d=>d.data());chkReady();renderServ();refresh()},e=>{ocReady=true;chkReady();renderServ()});
+
+/* ---------- login por link ---------- */
+async function sendLink(email,purpose){
+ localStorage.setItem('cvla_em',email);localStorage.setItem('cvla_purpose',purpose);
+ await sendSignInLinkToEmail(auth,email,{url:location.origin+location.pathname,handleCodeInApp:true})}
+async function pedirLink(purpose){
+ const M=$('lgM_'+purpose);const em=($('lgE_'+purpose).value||'').trim().toLowerCase();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){M.innerHTML='<div class="msg err">Escreva um email válido.</div>';return}
+ M.innerHTML='<div class="mut">A enviar…</div>';
+ try{await sendLink(em,purpose);M.innerHTML=`<div class="msg ok">Enviámos um link para <b>${esc(em)}</b>. Abra o email neste dispositivo e clique no link. Se não vir, procure no lixo eletrónico.</div>`}
+ catch(e){console.error(e);M.innerHTML='<div class="msg err">Não foi possível enviar o link. Tente daqui a pouco.</div>'}}
+const loginHtml=(purpose,txt)=>`<h2>${purpose==='adm'?'Gestão':'Área do cliente'}</h2><p class="mut">${txt}</p><label>O seu email</label><input id="lgE_${purpose}" type="email" autocomplete="email" value="${esc(localStorage.getItem('cvla_em')||'')}"><button class="btn" style="margin-top:10px" onclick="pedirLink('${purpose}')">Enviar link de entrada</button><div id="lgM_${purpose}"></div><div class="small" style="margin-top:16px;border-top:1px solid #dde;padding-top:12px"><b>Já definiu uma palavra-passe?</b> Entre com ela:</div><label>Palavra-passe</label><input id="lgP_${purpose}" type="password" autocomplete="current-password"><button class="btn sec" style="margin-top:8px" onclick="entraPw('${purpose}')">Entrar com palavra-passe</button><div id="lgW_${purpose}"></div>`;
+async function entraPw(purpose){const M=$('lgW_'+purpose);const em=($('lgE_'+purpose).value||'').trim().toLowerCase(),pw=$('lgP_'+purpose).value;
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||!pw){M.innerHTML='<div class="msg err">Escreva o email e a palavra-passe.</div>';return}
+ try{await signInWithEmailAndPassword(auth,em,pw);localStorage.setItem('cvla_em',em)}catch(e){M.innerHTML='<div class="msg err">Email ou palavra-passe errados. Se ainda não definiu uma, peça o link de entrada acima e defina-a depois no botão «Palavra-passe».</div>'}}
+function abrirPw(){$('pw1').value='';$('pw2').value='';$('pwM').innerHTML='';$('dPw').showModal()}
+async function guardaPw(){const a=$('pw1').value,b=$('pw2').value,M=$('pwM');
+ if(a.length<8){M.innerHTML='<div class="msg err">Use pelo menos 8 caracteres.</div>';return}
+ if(a!==b){M.innerHTML='<div class="msg err">As duas palavras-passe não são iguais.</div>';return}
+ try{await updatePassword(auth.currentUser,a);$('pw1').value=$('pw2').value='';$('dPw').close();toast('Palavra-passe definida. Já pode entrar com o email e a palavra-passe noutros aparelhos.')}
+ catch(e){console.error(e);M.innerHTML='<div class="msg err">Não foi possível guardar. Saia, peça um novo link de entrada e tente logo a seguir.</div>'}}
+async function sair(){try{await signOut(auth)}catch(e){}location.href=location.pathname}
+
+function pedeEmail(){return new Promise(res=>{const d=$('dEm');$('emIn').value='';d.showModal();window.emOk=()=>{const v=$('emIn').value.trim();if(!v)return;d.close();res(v)};d.addEventListener('cancel',e=>e.preventDefault(),{once:true})})}
+if(isSignInWithEmailLink(auth,location.href)){
+ let em=localStorage.getItem('cvla_em');if(!em)em=await pedeEmail();
+ curView=localStorage.getItem('cvla_purpose')||'cli';
+ try{await signInWithEmailLink(auth,(em||'').trim().toLowerCase(),location.href);localStorage.removeItem('cvla_purpose')}
+ catch(e){console.error(e);toast('O link já não é válido. Peça um novo.')}
+ history.replaceState(null,'',location.pathname)}
+
+onAuthStateChanged(auth,async u=>{
+ stop();user=u;isStaff=false;role='';D.eq=[];D.bk=[];D.fichas={};D.not=[];D.nd=[];fReady=false;
+ if(u){for(const [k,r] of [['a','admin'],['x','total'],['b','banho']]){try{await getDoc(doc(db,'staffping',k));role=r;break}catch(e){}}isStaff=!!role;
+  if(isStaff)startStaff();else startClient()}
+ authReady=true;hdr();view(curView);resumePending()});
+function hdr(){$('bAdm').style.display=(isStaff||curView==='adm')?'':'none';$('bOut').classList.toggle('hid',!user);$('bPw').classList.toggle('hid',!user);$('fEmW').classList.toggle('hid',!!user)}
+function startClient(){
+ unsubs.push(onSnapshot(query(collection(db,'marcacoes'),where('email','==',user.email)),s=>{D.bk=s.docs.map(d=>({...d.data(),id:d.id})).filter(okId);refresh()},fail));
+ unsubs.push(onSnapshot(query(collection(db,'notasdono'),where('email','==',user.email)),s=>{D.nd=s.docs.map(d=>d.data());refresh()},fail))}
+function startStaff(){
+ if(role==='banho'){
+  unsubs.push(onSnapshot(query(collection(db,'marcacoes'),where('ag','==','banho')),s=>{D.bk=s.docs.map(d=>({...d.data(),id:d.id})).filter(okId);refresh()},fail));
+  unsubs.push(onSnapshot(query(collection(db,'avisos'),where('ag','==','banho')),s=>{D.not=s.docs.map(d=>d.data()).sort((a,b)=>a.t-b.t);refresh()},fail));return}
+ if(role==='admin')unsubs.push(onSnapshot(collection(db,'equipa'),s=>{D.eq=s.docs.map(d=>({e:d.id,role:(d.data()||{}).role})).sort((a,b)=>a.e.localeCompare(b.e));if(curTab==='Def'&&curView==='adm')rDef()},fail));
+ unsubs.push(onSnapshot(collection(db,'marcacoes'),s=>{D.bk=s.docs.map(d=>({...d.data(),id:d.id})).filter(okId);ensureF();refresh()},fail));
+ unsubs.push(onSnapshot(collection(db,'fichas'),s=>{const m={};s.docs.forEach(d=>{const f=d.data();if(f&&f.k&&okK(f.k)){f.notas=Array.isArray(f.notas)?f.notas:[];m[f.k]=f}});D.fichas=m;fReady=true;ensureF();refresh()},fail));
+ unsubs.push(onSnapshot(collection(db,'avisos'),s=>{D.not=s.docs.map(d=>d.data()).sort((a,b)=>a.t-b.t);refresh()},fail));
+ if(cfgMissing)saveCfg()}
+
+/* ---------- CLIENTE: marcar ---------- */
+const ICO={m:'<rect x="8" y="2" width="8" height="13" rx="3"/><path d="M12 6v3M7 15h10v3H7zM9 18v3M12 18v3M15 18v3"/>',t:'<path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>',d:'<path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-2zM6 12V6.5a2.5 2.5 0 0 1 5 0M7 19l-1 2M17 19l1 2"/><circle cx="15" cy="6" r="1"/><circle cx="18" cy="8" r=".9"/><circle cx="18.5" cy="4.5" r=".7"/>',s:'<path d="M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',v:'<path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3a1 1 0 0 1-.7.3H5v-3a1 1 0 0 1 .3-.7L15.5 5.5M9 11l4 4M5 19l-3 3M14 4l6 6"/>',f:'<path d="M9 3h6M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3"/>',h:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>'};
+function icoOf(n){n=n.toLowerCase();return n.includes('máquina')||n.includes('maquina')?ICO.m:n.includes('vacin')?ICO.v:n.includes('anális')||n.includes('analis')?ICO.f:n.includes('check')?ICO.h:n.includes('tosquia')?ICO.t:n.includes('banho')?ICO.d:ICO.s}
+const BREVE=['banho'];
+function renderServ(){
+ if(!(cfgReady&&ocReady)){$('oServ').innerHTML='<span class="mut">A carregar…</span>';return}
+ $('oServ').innerHTML='<div class="tiles">'+C().agendas.map(a=>{if(BREVE.includes(a.id))return`<div class="gt">${esc(a.nome)}</div><div class="mut" style="grid-column:1/-1;padding:4px 0 10px">Brevemente</div>`;const l=C().servicos.filter(s=>s.ag===a.id&&s.online!==false);return l.length?`<div class="gt">${esc(a.nome)}</div>`+l.map(s=>`<button class="opt tile ${sel.s===s.id?'on':''}" onclick="pickS('${s.id}')"><svg viewBox="0 0 24 24">${icoOf(s.nome)}</svg>${esc(s.nome)}</button>`).join(''):''}).join('')+'</div>'}
+/* ---------- INÍCIO DO CLIENTE (animais) ---------- */
+let pre=null,petSel=null;
+function meusAnimais(){const an={};if(!user)return[];D.bk.filter(b=>b.email===user.email&&okId(b)).sort((a,b)=>String(a.created||0)-String(b.created||0)||a.date.localeCompare(b.date)).forEach(b=>{an[fkOf(b)]={k:fkOf(b),ani:b.ani,n:b.nome,t:b.tel,ida:b.idade,esp:b.esp,p:b.p}});return Object.values(an)}
+function renderHome(){const H=$('home');if(!user){H.classList.add('hid');$('hTit').textContent='Marque a sua visita';return}
+ const L=meusAnimais(),hoje=iso(new Date());const nm=L.length&&L[L.length-1].n?String(L[L.length-1].n).split(' ')[0]:'';
+ const prox=D.bk.filter(b=>b.email===user.email&&b.date>=hoje).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start)[0];
+ H.classList.remove('hid');$('hTit').textContent='Que serviço precisa?';
+ H.innerHTML=`<h2>Olá${nm?', '+esc(nm):''}</h2>`+
+ (prox?`<div class="msg ok" style="margin-top:0">${prox.st==='pedido'?'Pedido a aguardar confirmação':'Próxima marcação'}: <b>${esc(prox.ani)}</b>, ${fmt(prox.date)} às ${toT(prox.start)} · ${esc(nomeS(prox.s))}${prox.cf==='pedida'&&prox.st!=='pedido'?`<br><button class="btn sm" style="margin-top:8px" onclick="confirmaCf('${prox.id}')">Confirmo que vamos</button>`:prox.cf==='ok'?' · ✔ confirmada':''}${btnAlt(prox)}</div>`:'')+
+ `<div class="step" style="margin-top:14px">O seu animal</div><div class="pets">`+L.map(a=>`<button class="pet ${petSel===a.k?'on':''}" data-k="${esc(a.k)}" onclick="pickPet(this.dataset.k)"><i>${esc(String(a.ani||'?').charAt(0).toUpperCase())}</i>${esc(a.ani)}</button>`).join('')+`<button class="pet ${petSel==='_novo'?'on':''}" onclick="pickPet('_novo')"><i>+</i>${L.length?'Outro animal':'Novo animal'}</button></div>`}
+const podeAlt=b=>new Date(b.date+'T00:00').getTime()+b.start*60000-Date.now()>=C().cancelHoras*3600000;
+const btnAlt=b=>podeAlt(b)?`<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec sm" onclick="cancelaMarc('${b.id}',0)">Cancelar marcação</button><button class="btn sec sm" onclick="cancelaMarc('${b.id}',1)">Mudar a hora</button></div>`:`<div class="small" style="margin-top:6px">Para cancelar ou mudar, ligue 910 730 466.</div>`;
+async function cancelaMarc(id,muda){const b=D.bk.find(x=>x.id===id);if(!b||b.email!==user.email)return;if(!podeAlt(b)){toast('Já só é possível alterar por telefone: 910 730 466.');return}
+ if(!confirm(muda?'Vamos cancelar esta marcação para escolher outra hora. Continuar?':'Cancelar esta marcação?'))return;
+ const w=writeBatch(db);w.delete(doc(db,'marcacoes',id));blocks(b).forEach(o=>w.delete(doc(db,'ocupados',o.id)));
+ w.set(doc(db,'avisos',newId()),{ag:b.ag,t:Date.now(),txt:`${muda?'MUDANÇA':'CANCELAMENTO'} pelo cliente: ${b.ani} (${b.nome}, ${b.tel}) · ${nomeS(b.s)} · ${fmt(b.date)} ${toT(b.start)}`.slice(0,380)});
+ try{await w.commit();toast(muda?'Marcação cancelada. Escolha a nova hora.':'Marcação cancelada.');if(muda){pickPet(b.fk||'_novo');const e=$('oServ');if(e)e.scrollIntoView({behavior:'smooth'})}}catch(e){fail(e)}}
+function pickPet(k){const L=meusAnimais(),ult=L[L.length-1]||{};
+ if(k==='_novo')pre={n:ult.n||'',t:ult.t||'',a:'',ida:'',esp:'Cão',p:null};else{const a=L.find(x=>x.k===k);if(!a)return;pre={n:a.n||'',t:a.t||'',a:a.ani||'',ida:a.ida||'',esp:a.esp||'Cão',p:a.p||null}}
+ petSel=k;renderHome();if(sel.s){const uw=AG(sel.ag).usaPeso;if(uw&&pre.p)pickP(pre.p);if(!$('c5').classList.contains('hid'))aplicaPre()}}
+function aplicaPre(){if(!pre)return;$('fNome').value=pre.n;$('fTel').value=pre.t;$('fAni').value=pre.a;$('fIda').value=pre.ida;if([...$('fEsp').options].some(o=>o.value===pre.esp||o.text===pre.esp))$('fEsp').value=pre.esp}
+function pickS(id){sel={s:id,ag:svc(id).ag};renderServ();['c3','c4','c5'].forEach(x=>$(x).classList.add('hid'));$('done').innerHTML='';
+ const uw=AG(sel.ag).usaPeso;$('aviso').classList.toggle('hid',!AG(sel.ag).confirmar);$('bConf').textContent=AG(sel.ag).confirmar?'Pedir marcação':'Confirmar marcação';$('c2').classList.toggle('hid',!uw);$('durInfo').textContent='';
+ if(uw){$('oPeso').innerHTML=C().pesos.map(p=>`<button class="opt" onclick="pickP('${p.id}')">${esc(p.nome)}</button>`).join('');if(pre&&pre.p&&C().pesos.some(p=>p.id===pre.p))pickP(pre.p)}else pickP(null)}
+function pickP(id){sel.p=id;sel.d=durOf(sel.s,id);if(id)[...$('oPeso').children].forEach((b,i)=>b.classList.toggle('on',C().pesos[i].id===id));
+ const h=Math.floor(sel.d/60),m=sel.d%60;$('durInfo').textContent='Tempo previsto: '+(h?h+' h ':'')+(m?m+' min':'');$('durInfo').style.display=id?'':'none';
+ const dias=[];const hoje=new Date();for(let i=C().antecedenciaDias;i<=C().maxDias;i++){const d=new Date(hoje);d.setDate(d.getDate()+i);const s=iso(d);if(livres(s,sel.d,sel.ag).length)dias.push(s)}
+ $('c3').classList.remove('hid');$('c4').classList.add('hid');$('c5').classList.add('hid');
+ $('oDia').innerHTML=dias.length?dias.slice(0,14).map(s=>{const d=new Date(s+'T12:00');return`<button class="opt day" data-d="${s}" onclick="pickD('${s}')">${DIAS[d.getDay()].slice(0,3)}<small>${d.getDate()}/${d.getMonth()+1}</small></button>`}).join(''):'<span class="mut">Sem horários livres de momento. Ligue-nos: 910 730 466.</span>'}
+function pickD(s){sel.date=s;
+ {let n=$('hNota');if(!n){n=document.createElement('div');n.id='hNota';$('oHora').parentNode.insertBefore(n,$('oHora'))}
+  const wd=new Date(s+'T12:00').getDay();n.innerHTML=sel.ag==='clinica'&&![1,3,5].includes(wd)?'<div class="msg" style="background:#fff3dc;border:1px solid #e9c37a;color:#6b4a00;margin:0 0 10px">Neste dia o consultório não tem consultas fixas. Faça o pedido e nós entramos em contacto para confirmar se é possível.</div>':''}
+[...$('oDia').children].forEach(b=>b.classList.toggle('on',b.dataset.d===s));
+ $('c4').classList.remove('hid');$('c5').classList.add('hid');
+ $('oHora').innerHTML=livres(s,sel.d,sel.ag).map(t=>`<button class="opt" data-t="${t}" onclick="pickH(${t})">${toT(t)}</button>`).join('')}
+function pickH(t){sel.start=t;[...$('oHora').children].forEach(b=>b.classList.toggle('on',+b.dataset.t===t));$('c5').classList.remove('hid');
+ try{const m=JSON.parse(localStorage.getItem('cvla_cli')||'{}');if(!$('fNome').value){$('fNome').value=m.n||'';$('fTel').value=m.t||'';$('fAni').value=m.a||''}}catch(e){}
+ if(user&&!$('fEm').value)$('fEm').value=user.email;
+ if(pre)aplicaPre();
+ $('c5').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function formData(){return{n:$('fNome').value.trim(),t:$('fTel').value.trim(),a:$('fAni').value.trim(),ida:$('fIda').value.trim(),esp:$('fEsp').value,obs:$('fObs').value.trim(),em:(user?user.email:$('fEm').value.trim().toLowerCase())}}
+async function confirmar(){
+ const f=formData();const err=m=>{$('cMsg').innerHTML='<div class="msg err">'+m+'</div>'};
+ if(f.n.length<2)return err('Escreva o seu nome.');if(f.t.replace(/\D/g,'').length<9)return err('Escreva um telemóvel válido.');if(f.a.length<1)return err('Escreva o nome do animal.');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.em))return err('Escreva um email válido.');
+ if(!$('fRgpd').checked)return err('É preciso aceitar a utilização dos dados para marcar.');
+ if(!livres(sel.date,sel.d,sel.ag).includes(sel.start))return err('Esse horário acabou de ser ocupado. Escolha outro.');
+ $('bConf').disabled=true;
+ try{
+  if(!user){localStorage.setItem('cvla_pend',JSON.stringify({sel,f,ts:Date.now()}));await sendLink(f.em,'cli');
+   $('cMsg').innerHTML=`<div class="msg ok"><b>Falta só um passo.</b> Enviámos um link para <b>${esc(f.em)}</b>. Abra o email neste dispositivo e clique no link: a marcação fica concluída logo a seguir. Se não vir, procure no lixo eletrónico.</div>`;return}
+  await doBook(sel,f)}
+ catch(e){console.error(e);err('Não foi possível concluir. Tente outra vez.');localStorage.removeItem('cvla_pend')}
+ finally{$('bConf').disabled=false}}
+async function doBook(s,f){
+ await ready;
+ const ag=s.ag,A=AG(ag),id=newId(),dur_=ocup(s.d,ag);
+ if(!livres(s.date,s.d,ag).includes(s.start)){view('cli');$('cMsg').innerHTML='<div class="msg err">Esse horário acabou de ser ocupado. Escolha outro.</div>';return}
+ const b={email:user.email,ag,date:s.date,start:s.start,dur:dur_,s:s.s,p:s.p||null,nome:f.n,tel:f.t,ani:f.a,obs:f.obs,origem:'online',st:A.confirmar?'pedido':'confirmada',fk:fk(f.t,f.a),idade:f.ida||'',esp:f.esp||'',created:Date.now()};
+ const w=writeBatch(db);w.set(doc(db,'marcacoes',id),b);
+ blocks({...b}).forEach(o=>w.set(doc(db,'ocupados',o.id),{ag,date:s.date,start:o.start,dur:A.step,bk:id}));
+ w.set(doc(db,'avisos',newId()),{ag,t:Date.now(),txt:`${A.confirmar?'Novo PEDIDO de marcação':'Nova marcação online'}: ${f.a} (${f.n}, ${f.t}) · ${nomeS(s.s)} · ${fmt(s.date)} ${toT(s.start)}`.slice(0,380)});
+ try{await w.commit()}catch(e){console.error(e);view('cli');$('cMsg').innerHTML='<div class="msg err">Esse horário acabou de ser ocupado ou não foi possível guardar. Escolha outro.</div>';return}
+ if(PUSH_URL)auth.currentUser.getIdToken().then(tk=>fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({novo:id})})).catch(()=>{});
+ localStorage.removeItem('cvla_pend');
+ try{localStorage.setItem('cvla_cli',JSON.stringify({n:f.n,t:f.t,a:f.a}))}catch(e){}
+ ['c2','c3','c4','c5'].forEach(x=>$(x).classList.add('hid'));
+ $('done').innerHTML=`<div class="msg ok"><b>${A.confirmar?'Pedido enviado.':'Marcação registada.'}</b><br>${esc(f.a)} · ${esc(nomeS(s.s))}<br>${A.confirmar?'Preferência: ':''}${fmt(s.date)} às ${toT(s.start)}<br><span class="small">${A.confirmar?'Vamos ligar-lhe para confirmar o dia e a hora (o médico pode não estar nesse dia). ':'A nossa equipa já recebeu o seu pedido. '}Para alterar, ligue 910 730 466.</span></div><button class="btn sec" onclick="location.href=location.pathname">Nova marcação</button>`;
+ sel={};renderServ()}
+async function resumePending(){
+ const raw=localStorage.getItem('cvla_pend');if(!raw||!user)return;
+ let p;try{p=JSON.parse(raw)}catch(e){localStorage.removeItem('cvla_pend');return}
+ localStorage.removeItem('cvla_pend');if(Date.now()-p.ts>3600000)return;
+ if(p.f.em&&p.f.em!==user.email){toast('A marcação pendente era para outro email. Faça-a de novo.');return}
+ view('cli');sel=p.sel;await ready;
+ try{await doBook(p.sel,p.f)}catch(e){fail(e)}}
+
+/* ---------- navegação ---------- */
+function view(v){curView=v;$('bAdm').style.display=(isStaff||v==='adm')?'':'none';['cli','adm','area'].forEach(x=>$(x).classList.toggle('hid',x!==v));$('bAdm').textContent=v==='adm'?'Ver como cliente':'Gestão';$('bArea').style.display=v==='area'?'none':'';gate()}
+function toggleAdm(){view(curView==='adm'?'cli':'adm')}
+function gate(){
+ if(curView==='area'){
+  if(!authReady){$('aLogin').innerHTML='<p class="mut">A verificar…</p>';$('aPanel').classList.add('hid');return}
+  if(!user){$('aLogin').classList.remove('hid');$('aPanel').classList.add('hid');if(!$('lgE_area'))$('aLogin').innerHTML=loginHtml('area','Entre com o seu email. Enviamos-lhe um link. Depois pode definir uma palavra-passe para entrar noutros aparelhos.')}
+  else{$('aLogin').classList.add('hid');$('aPanel').classList.remove('hid');renderArea()}}
+ if(curView==='adm'){
+  if(!authReady){$('login').innerHTML='<p class="mut">A verificar…</p>';$('panel').classList.add('hid');return}
+  if(!user){$('login').classList.remove('hid');$('panel').classList.add('hid');if(!$('lgE_adm'))$('login').innerHTML=loginHtml('adm','Só para a equipa. Entre com o seu email: enviamos-lhe um link.')}
+  else if(!isStaff){$('login').classList.remove('hid');$('panel').classList.add('hid');$('login').innerHTML=`<h2>Gestão</h2><div class="msg err">A conta <b>${esc(user.email)}</b> não tem acesso à Gestão.</div><button class="btn sec" onclick="sair()">Sair</button>`}
+  else{$('login').classList.add('hid');$('panel').classList.remove('hid');tab(curTab)}}}
+function refresh(){
+ if($('dLote')&&$('dLote').open)rLote();
+ if(curView==='cli')renderHome();
+ if(curView==='area'&&user)renderArea();
+ if(curView==='adm'&&isStaff&&curTab==='Agenda'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tAgenda')&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))rAgenda0()}
+
+/* ---------- ÁREA DO CLIENTE ---------- */
+function renderArea(){
+ const hoje=iso(new Date());const an={};
+ D.bk.forEach(b=>{const k=fkOf(b);(an[k]=an[k]||{k,ani:b.ani,nome:b.nome,tel:b.tel,idade:b.idade,esp:b.esp,p:b.p,bk:[],nd:[]}).bk.push(b)});
+ D.nd.forEach(n=>{const k=n.fk;if(!okK(String(k||'')))return;(an[k]=an[k]||{k,ani:n.ani,nome:'',tel:'',bk:[],nd:[]}).nd.push(n)});
+ const L=Object.values(an);
+ $('aPanel').innerHTML=`<h2>Olá${L[0]&&L[0].nome?', '+esc(String(L[0].nome).split(' ')[0]):''}</h2><div class="small" style="margin:-8px 0 12px">Sessão iniciada como ${esc(user.email)}</div>`+(L.length?L.map(f=>{
+  const nt=f.nd.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const prox=f.bk.filter(b=>b.date>=hoje).sort((a,b)=>a.date.localeCompare(b.date));
+  return`<div class="card"><h3 style="margin-top:0">${esc(f.ani)}${f.idade?' · '+esc(f.idade):''}</h3>
+  ${prox.map(b=>`<div class="msg ok">${b.st==='pedido'?'Pedido a aguardar confirmação':'Próxima marcação'}: ${fmt(b.date)} às ${toT(b.start)} · ${esc(nomeS(b.s))}</div>${b.cf==='pedida'&&b.st!=='pedido'?`<div class="msg ok" style="background:#fff3dc;border-color:#e9c37a"><b>Pode confirmar que vai?</b><br><button class="btn sm" style="margin-top:6px" onclick="confirmaCf('${b.id}')">Confirmo que vamos</button></div>`:b.cf==='ok'?'<div class="small">✔ Confirmada por si. Obrigado!</div>':''}${btnAlt(b)}`).join('')}
+  ${C().agendas.map(a=>{const ult=f.bk.filter(b=>b.ag===a.id&&b.st!=='pedido'&&b.date<=hoje).sort((x,y)=>y.date.localeCompare(x.date))[0];
+   return`<div class="step" style="margin-top:12px">${a.id==='banho'?'Último banho / tosquia':'Última visita ao consultório'}</div>`+(ult?`<div><b>${fmt(ult.date)}</b> · ${esc(nomeS(ult.s))}</div>`:'<div class="mut">Ainda sem visitas.</div>')+(a.id==='banho'?nt.map(n=>`<div class="bk" style="margin-top:6px"><div><b>${fmt(n.date)}</b><div>${esc(n.txt)}</div></div></div>`).join(''):'')}).join('')}
+  <button class="btn" style="margin-top:8px" onclick="marcarDaArea('${f.k}')">Nova marcação</button></div>`}).join(''):'<div class="card">Ainda não tem animais registados. Faça a sua primeira marcação em «Ver como cliente»/página inicial.</div>')
+  +appCard()+'<button class="btn sec sm" onclick="sair()">Sair</button>'}
+const VAPID='BPqNNrjZnqbMRVvNIIJuZYTzQfGJaogiR_yUDoayo7CxICsm61G2O0lCDtFNmFli9Hcwaqiyv_703f1CubKVgfw';
+let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(curView==='area'&&user)renderArea()});
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),isStand=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function appCard(){const on=localStorage.getItem('cvla_push')==='1';
+ return `<div class="card" style="margin-top:12px"><h3 style="margin-top:0">A app no seu telemóvel</h3>`+
+ (isStand?'':instEv?'<button class="btn sm" onclick="instalar()">Instalar a app</button>':isIOS?'<div class="small">No iPhone: abra esta página no Safari, toque em Partilhar e depois em «Adicionar ao ecrã principal».</div>':'<div class="small">No menu do navegador, escolha «Instalar app» ou «Adicionar ao ecrã principal».</div>')+
+ `<div class="small" style="margin-top:8px">Ative os avisos para receber o lembrete da marcação e confirmar com um toque.</div>`+
+ (on?'<div class="small" style="margin-top:6px">✔ Avisos ativos neste aparelho.</div>':'<button class="btn sm" style="margin-top:8px" onclick="ativaNotif()">Ativar avisos</button>')+'</div>'}
+async function instalar(){if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;renderArea()}
+async function ativaNotif(){
+ try{if(!VAPID)return toast('Os avisos ainda não estão disponíveis. Voltamos em breve.');
+  if(!(await isSupported())||!('serviceWorker' in navigator))return toast('Este aparelho não suporta avisos. No iPhone, instale primeiro a app no ecrã principal.');
+  const perm=await Notification.requestPermission();if(perm!=='granted')return toast('Os avisos ficaram desligados.');
+  const reg=await navigator.serviceWorker.register('firebase-messaging-sw.js');await navigator.serviceWorker.ready;
+  const tk=await getToken(getMessaging(app),{vapidKey:VAPID,serviceWorkerRegistration:reg});if(!tk||tk.length>400)throw new Error('token');
+  await setDoc(doc(db,'dispositivos',tk),{email:user.email,t:Date.now()});await setDoc(doc(db,'temapp',user.email),{t:Date.now()});localStorage.setItem('cvla_push','1');toast('Avisos ativados.');renderArea()}
+ catch(e){console.error(e);toast('Não foi possível ativar os avisos.')}}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('firebase-messaging-sw.js').catch(()=>{});
+function marcarDaArea(k){const b=D.bk.find(x=>fkOf(x)===k);view('cli');if(b){$('fNome').value=b.nome||'';$('fTel').value=b.tel||'';$('fAni').value=b.ani||'';$('fIda').value=b.idade||''}window.scrollTo(0,0)}
+
+/* ---------- GESTÃO ---------- */
+function setAg(id){agSel=id;tab(curTab)}
+function tab(n){if(role==='banho'){n='Agenda';agSel='banho'}curTab=n;$('agTabs').innerHTML=C().agendas.filter(a=>role!=='banho'||a.id==='banho').map(a=>`<button class="${a.id===agSel?'on':''}" onclick="setAg('${a.id}')">${esc(a.nome)}</button>`).join('');['Agenda','Fichas','Horario','Servicos','Def'].forEach(x=>$('t'+x).classList.toggle('hid',x!==n));
+ $('tabs').innerHTML=[['Agenda','Agenda'],['Fichas','Fichas dos animais'],['Horario','Horário'],['Servicos','Serviços e tempos'],['Def','Definições']].filter(x=>role!=='banho'||x[0]==='Agenda').map(([k,l])=>`<button class="${k===n?'on':''}" onclick="tab('${k}')">${l}</button>`).join('');
+ ({Agenda:rAgenda,Fichas:()=>rFichas(),Horario:rHorario,Servicos:rServicos,Def:rDef})[n]()}
+let agDate=iso(new Date());
+function calClick(e,date){if(e.target.closest('.cb'))return;const el=e.currentTarget,r=el.getBoundingClientRect();const A=AG(agSel);
+ let t=(+el.dataset.t0)+(e.clientY-r.top)/(+el.dataset.px);const L=livres(date,A.step,agSel).filter(x=>x<=t&&t<x+A.step);if(!L.length){toast('Esta hora não está livre.');return}novaMarc(date,L[0])}
+let nv=null;
+function novaMarc(date,t){nv={date,t};const A=AG(agSel);const dt=new Date(date+'T12:00');
+ $('nvB').innerHTML=`<h3 style="margin-top:0">Nova marcação</h3><div class="mut">${DIAS[dt.getDay()]}, ${fmt(date)} às <b>${toT(t)}</b> · ${esc(A.nome)}</div>
+ <label>Procurar cliente ou animal já registado</label><input id="nvQ" placeholder="Nome do dono, animal ou telemóvel" oninput="nvBusca(this.value)" autocomplete="off"><div id="nvR"></div>
+ <label>Serviço</label><select id="nvS" onchange="nvInfo()">${C().servicos.filter(s=>s.ag===agSel).map(s=>`<option value="${s.id}">${esc(s.nome)}</option>`).join('')}</select>
+ ${A.usaPeso?`<label>Peso</label><select id="nvP" onchange="nvInfo()">${C().pesos.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select>`:''}
+ <div class="small" id="nvI" style="margin-top:6px"></div>
+ <div class="row"><div><label>Dono (nome e apelido)</label><input id="nvN" maxlength="80"></div><div><label>Telemóvel</label><input id="nvTel" inputmode="tel" maxlength="30"></div></div>
+ <div class="row"><div><label>Animal</label><input id="nvA" maxlength="60"></div><div><label>Idade</label><input id="nvIda" maxlength="30"></div><div><label>Espécie</label><select id="nvE"><option>Cão</option><option>Gato</option><option>Outro (exótico)</option></select></div></div>
+ <label>Observações (opcional)</label><input id="nvO" maxlength="300"><div id="nvM"></div>
+ <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick="guardaNova()">Guardar marcação</button><button class="btn sec" onclick="$('dNova').close()">Cancelar</button></div>`;
+ $('dNova').showModal();nvInfo()}
+function nvBusca(q){q=q.trim().toLowerCase();const R=$('nvR');if(q.length<2){R.innerHTML='';return}
+ const l=Object.entries(D.fichas).filter(([k,f])=>(f.ani+' '+f.nome+' '+f.tel).toLowerCase().includes(q)).slice(0,6);
+ R.innerHTML=l.map(([k,f])=>`<div class="bk" style="padding:8px"><div><b>${esc(f.ani)}</b><div class="mut">${esc(f.nome)} · ${esc(f.tel)}</div></div><button class="btn sec sm" data-k="${esc(k)}" onclick="nvEsc(this.dataset.k)">Escolher</button></div>`).join('')||'<div class="mut">Não encontrado. Preencha os dados abaixo para criar um cliente novo.</div>'}
+function nvEsc(k){const f=D.fichas[k];if(!f)return;$('nvN').value=f.nome||'';$('nvTel').value=f.tel||'';$('nvA').value=f.ani||'';$('nvIda').value=f.idade||'';if(f.esp)$('nvE').value=f.esp;if($('nvP')&&f.peso)$('nvP').value=f.peso;$('nvR').innerHTML='<div class="msg ok" style="margin:6px 0">Cliente escolhido: '+esc(f.ani)+'</div>';nvInfo()}
+function nvInfo(){if(!nv)return;const d=durOf($('nvS').value,$('nvP')?$('nvP').value:null);const ok=livres(nv.date,d,agSel).includes(nv.t);
+ $('nvI').innerHTML=`Duração prevista: ${Math.floor(d/60)?Math.floor(d/60)+' h ':''}${d%60?d%60+' min':''} · `+(ok?'<b style="color:var(--ok)">cabe nesta hora</b>':'<b style="color:var(--bad)">não cabe aqui (hora ocupada ou fora do horário)</b>')}
+async function guardaNova(){const n=$('nvN').value.trim(),tel=$('nvTel').value.trim(),a=$('nvA').value.trim(),M=$('nvM');
+ if(!n||!a||!tel){M.innerHTML='<div class="msg err">Preencha dono, telemóvel e animal.</div>';return}
+ const pv=$('nvP')?$('nvP').value:null,sv=$('nvS').value,d=durOf(sv,pv);
+ if(!livres(nv.date,d,agSel).includes(nv.t)){M.innerHTML='<div class="msg err">Esta hora não está livre para este serviço. Escolha outra.</div>';return}
+ const K=upsert(n,tel,a,pv,$('nvIda').value.trim(),$('nvE').value);const A=AG(agSel),id=newId();
+ const b={email:(D.fichas[K]&&D.fichas[K].email)||'',ag:agSel,date:nv.date,start:nv.t,dur:ocup(d,agSel),s:sv,p:pv||null,nome:n,tel,ani:a,obs:$('nvO').value.trim(),origem:'manual',st:'confirmada',fk:K,idade:$('nvIda').value.trim(),esp:$('nvE').value,created:Date.now()};
+ const w=writeBatch(db);w.set(doc(db,'marcacoes',id),b);blocks(b).forEach(o=>w.set(doc(db,'ocupados',o.id),{ag:agSel,date:nv.date,start:o.start,dur:A.step,bk:id}));
+ try{await w.commit();$('dNova').close();toast('Marcação guardada.')}catch(e){fail(e)}}
+/* lote de confirmações */
+const amanha=()=>{const d=new Date();d.setDate(d.getDate()+1);return iso(d)};
+function listaAmanha(){return D.bk.filter(b=>b.date===amanha()&&b.ag===agSel&&b.st!=='pedido').sort((a,b)=>a.start-b.start)}
+function abrirLote(){rLote();$('dLote').showModal()}
+function rLote(){const L=listaAmanha();carregaApp(L);if(!$('lB'))return;
+ $('lB').innerHTML=`<h3 style="margin-top:0">Pedir confirmação · amanhã, ${fmt(amanha())}</h3><div class="small">Toque em «Enviar» em cada cliente. Quem tem a app recebe o aviso no telemóvel; os outros abrem o SMS já escrito. Também há WhatsApp.</div>
+ ${L.map(b=>`<div class="bk"><div><b>${toT(b.start)} · ${esc(b.ani)}</b><div class="mut">${esc(b.nome)} · ${appC[b.email]===true?'📲 tem a app':'sem app'}<br>${b.cf==='ok'?'<b style="color:var(--ok)">✔ já confirmou</b>':b.cf==='pedida'?'📨 pedido enviado':'por pedir'}</div></div>${b.cf==='ok'?'':`<div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm" onclick="pedirCf('${b.id}')">Enviar</button>${appC[b.email]!==true?`<button class="btn sec sm" onclick="pedirCf('${b.id}','wa')">WhatsApp</button>`:''}</div>`}</div>`).join('')||'<div class="mut" style="margin-top:10px">Não há marcações para amanhã.</div>'}
+<div style="margin-top:12px"><button class="btn sec" onclick="$('dLote').close()">Fechar</button></div>`}
+function agSemMove(n){const d=new Date(agDate+'T12:00');d.setDate(d.getDate()+n);agDate=iso(d);rAgenda()}
+function agDia(s){agDate=s;rAgenda();const e=$('dayH');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
+function calSem(){
+ const A=AG(agSel);const d0=new Date(agDate+'T12:00');d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
+ const all=[];for(let i=0;i<7;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);all.push(d)}
+ const bw=D.bk.filter(b=>b.ag===agSel&&all.some(d=>iso(d)===b.date));
+ const dias=all.filter(d=>(A.horario[d.getDay()]||[]).length||bw.some(b=>b.date===iso(d)));
+ let t0=1440,t1=0;[0,1,2,3,4,5,6].forEach(w=>(A.horario[w]||[]).forEach(j=>{t0=Math.min(t0,toMin(j[0]));t1=Math.max(t1,toMin(j[1]))}));
+ bw.forEach(b=>{t0=Math.min(t0,b.start);t1=Math.max(t1,b.start+b.dur)});if(t1<=t0){t0=600;t1=1140}
+ t0=Math.floor(t0/60)*60;t1=Math.ceil(t1/60)*60;const PX=.95,H=(t1-t0)*PX,hoje=iso(new Date());
+ const horas=[];for(let m=t0;m<=t1;m+=60)horas.push(m);
+ const fim=d=>d.getDate()+'/'+(d.getMonth()+1);
+ const nAm=listaAmanha().filter(b=>b.cf!=='ok').length;
+ return`<div class="card">${nAm?`<button class="btn" style="width:100%;margin-bottom:12px" onclick="abrirLote()">Pedir confirmação aos ${nAm} de amanhã</button>`:''}<div class="row" style="justify-content:space-between;margin-bottom:10px"><div style="flex:0 0 auto"><b>Semana de ${fim(all[0])} a ${fim(all[6])}</b></div><div style="flex:0 0 auto;display:flex;gap:6px"><button class="btn sec sm" onclick="agSemMove(-7)">‹</button><button class="btn sec sm" onclick="agHoje()">Hoje</button><button class="btn sec sm" onclick="agSemMove(7)">›</button></div></div>
+ <div id="sem"><div class="hc"><div style="position:relative;height:36px"></div><div style="position:relative;height:${H}px">${horas.map(m=>`<div style="top:${(m-t0)*PX}px">${String(m/60)}h</div>`).join('')}</div></div>
+ ${dias.map(d=>{const s=iso(d),fechado=C().fechados.includes(s);const w=fechado?[]:(A.horario[d.getDay()]||[]);
+  return`<div class="col"><div class="cab ${s===agDate?'on':''} ${s===hoje?'hj':''}" onclick="agDia('${s}')">${DIAS[d.getDay()].slice(0,3)}<small>${fim(d)}${fechado?' · fechado':''}</small></div><div style="position:relative;height:${H}px;cursor:pointer" data-t0="${t0}" data-px="${PX}" onclick="calClick(event,'${s}')">
+  ${w.map(j=>`<div class="jan" style="top:${(toMin(j[0])-t0)*PX}px;height:${(toMin(j[1])-toMin(j[0]))*PX}px"></div>`).join('')}${horas.map(m=>`<div class="ln" style="top:${(m-t0)*PX}px"></div>`).join('')}
+  ${bw.filter(b=>b.date===s).map(b=>`<div class="cb ${b.st==='pedido'?'pd':b.cf==='ok'?'ok':''}" style="top:${(b.start-t0)*PX}px;height:${Math.max(24,b.dur*PX-2)}px" onclick="event.stopPropagation();agDia('${s}')"><b>${toT(b.start)} ${esc(b.ani)}${b.cf==='ok'?' ✔':b.cf==='pedida'?' 📨':''}</b>${esc(nomeS(b.s))}</div>`).join('')}</div></div>`}).join('')}</div>
+ <div class="small" style="margin-top:8px"><span style="color:var(--teal)">■</span> confirmada · <span style="color:#e09a1a">■</span> pedido a confirmar · <span style="color:#1e9d55">■</span> cliente confirmou ✔ · 📨 confirmação pedida. Toque numa marcação para ver os detalhes e as ações. Toque numa hora livre para criar uma marcação.</div></div>`}
+function agDateSet(v){agDate=v;rAgenda()}function agHoje(){agDate=iso(new Date());rAgenda()}
+function rAgenda(){rAgenda0();if(mv)mvHoras()}
+const avisoDe=b=>{const f=D.fichas[fkOf(b)];return f&&f.avisos?`<br><b style="color:#c0392b">⚠ ${esc(f.avisos)}</b>`:''};
+const appC={},appP=new Set();
+function carregaApp(l){let n=0;l.forEach(b=>{const e=b.email;if(typeof e!=='string'||e in appC||appP.has(e)||e.length>100||e.includes('/'))return;appP.add(e);n++;
+ getDoc(doc(db,'temapp',e)).then(d=>{appC[e]=d.exists()}).catch(()=>{appC[e]=false}).finally(()=>{appP.delete(e);if(!appP.size&&curView==='adm'&&curTab==='Agenda')rAgenda0()})})}
+const PUSH_URL='https://cvla-avisos.marcacoescv.workers.dev';
+function rAgenda0(){
+ const bks=D.bk.filter(b=>b.date===agDate&&b.ag===agSel).sort((a,b)=>a.start-b.start);carregaApp(bks);const A=AG(agSel);const nots=D.not.filter(n=>n.ag===agSel).slice(-4).reverse();
+ const mb=D.bk.find(x=>x.id===mv);$('tAgenda').innerHTML=(mb?`<div class="card" id="mvCard"><h3 style="margin-top:0">Mudar a hora de ${esc(mb.ani)}</h3><input type="date" id="mvD" value="${esc(mb.date)}" onchange="mvHoras()"><div class="opts" id="mvH" style="margin-top:8px"></div><button class="btn sec sm" style="margin-top:8px" onclick="mvClose()">Fechar</button></div>`:'')+calSem()+`<div class="card"><h3 style="margin-top:0">Avisos de novas marcações</h3><div class="small">Aparecem aqui quando chegam. O envio por email para ${esc(A.email)} ainda não está ligado.</div>${nots.map(n=>`<div class="msg ok" style="margin:6px 0">🔔 ${esc(n.txt)}</div>`).join('')||'<div class="mut">Sem avisos.</div>'}</div><div class="card"><div class="row"><input type="date" id="agD" value="${agDate}" onchange="agDateSet(this.value)"><button class="btn sec sm" onclick="agHoje()">Hoje</button></div>
+ <h3 id="dayH">${fmt(agDate)} · ${bks.length} marcação(ões)</h3>
+ ${bks.map(b=>`<div class="bk"><div><b>${toT(b.start)}–${toT(b.start+b.dur)} · ${esc(b.ani)}</b><div class="mut">${esc(nomeS(b.s))}${b.p?' · '+esc(nomeP(b.p)):''}<br>${esc(b.nome)} · ${esc(b.tel)}${appC[b.email]===true?'<br>📲 Tem a app (recebe aviso no telemóvel)':appC[b.email]===false?'<br>Sem a app (enviar SMS)':''}${b.obs?'<br>'+esc(b.obs):''}${b.origem==='manual'?' · (marcada por nós)':''}${b.st==='pedido'?'<br><b style="color:#b26a00">⏳ Pedido: ligar ao cliente para confirmar</b>':''}${b.cf==='ok'?'<br><b style="color:#1e7a3c">✔ O cliente confirmou que vai</b>':b.cf==='pedida'?'<br><b style="color:#b26a00">📨 Confirmação pedida, ainda sem resposta</b>':''}${avisoDe(b)}</div></div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${b.st==='pedido'?`<button class="btn sm" onclick="conf('${b.id}')">Confirmar</button>`:''}${b.st!=='pedido'&&b.cf!=='ok'?`<button class="btn sm" onclick="pedirCf('${b.id}')">Pedir confirmação</button>${appC[b.email]!==true?`<button class="btn sec sm" onclick="pedirCf('${b.id}','wa')">WhatsApp</button>`:''}`:''}<button class="btn sec sm" onclick="mover('${b.id}')">Mudar hora</button><button class="btn sec sm" onclick="abrirFicha('${fkOf(b)}')">Ficha</button><button class="btn red sm" onclick="canc('${b.id}')">Cancelar</button></div></div>`).join('')||'<div class="mut">Sem marcações neste dia.</div>'}</div>
+ <div class="card"><h3>Marcar por telefone ou no balcão</h3>
+ <div class="row"><select id="mS">${C().servicos.filter(s=>s.ag===agSel).map(s=>`<option value="${s.id}">${esc(s.nome)}</option>`).join('')}</select>${A.usaPeso?`<select id="mP">${C().pesos.map(s=>`<option value="${s.id}">${esc(s.nome)}</option>`).join('')}</select>`:''}<select id="mE"><option>Cão</option><option>Gato</option><option>Outro (exótico)</option></select></div>
+ <select id="mF" onchange="preencheM()" style="margin-top:8px"><option value="">— Animal novo (criar ficha) —</option>${Object.entries(D.fichas).sort((a,b)=>String(a[1].ani).localeCompare(String(b[1].ani))).map(([k,f])=>`<option value="${k}">${esc(f.ani)} · ${esc(f.nome)} · ${esc(f.tel)}</option>`).join('')}</select>
+ <div class="row" style="margin-top:8px"><input id="mN" placeholder="Nome e apelido do dono"><input id="mT" placeholder="Telemóvel"><input id="mA" placeholder="Nome do animal"><input id="mI" placeholder="Idade"></div>
+ <div class="row" style="margin-top:8px"><button class="btn sec" onclick="verLivres()">Ver horas livres neste dia</button></div><div class="opts" id="mH" style="margin-top:8px"></div><div id="mMsg"></div></div>`}
+async function pedirCf(id,via){const b=D.bk.find(x=>x.id===id);if(!b||!okId(b))return;
+ let n=String(b.tel||'').replace(/\D/g,'');if(n.length===9)n='351'+n;
+ const msg=`Olá, ${b.nome||''}! Lembrete do Centro Veterinário Linda-a-Velha: ${b.ani||'o seu animal'} tem marcação ${fmt(b.date)} às ${toT(b.start)}. Por favor confirme aqui: ${location.origin+location.pathname}`;
+ try{await updateDoc(doc(db,'marcacoes',id),{cf:'pedida'})}catch(e){return fail(e)}
+ if(appC[b.email]===true&&PUSH_URL&&via!=='wa'){try{const tk=await auth.currentUser.getIdToken();const r=await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({id})});if(r.ok)return toast('Aviso enviado para a app do cliente.')}catch(e){console.error(e)}toast('Não foi possível enviar o aviso pela app. A abrir o SMS.')}
+ if(n.length<11)return toast('Pedido registado, mas o telemóvel não parece válido.');
+ if(via==='wa')window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank','noopener');
+ else location.href='sms:+'+n+(isIOS?'&':'?')+'body='+encodeURIComponent(msg)}
+async function confirmaCf(id){const b=D.bk.find(x=>x.id===id);if(!b||!okId(b))return;try{await updateDoc(doc(db,'marcacoes',id),{cf:'ok'});toast('Obrigado! Confirmado.')}catch(e){fail(e)}}
+async function conf(id){const b=D.bk.find(x=>x.id===id);if(!b)return;try{await updateDoc(doc(db,'marcacoes',id),{st:'confirmada'})}catch(e){fail(e)}}
+function mover(id){mv=id;rAgenda();$('mvCard').scrollIntoView({behavior:'smooth',block:'center'})}
+function mvClose(){mv=null;rAgenda()}
+function mvHoras(){const b=D.bk.find(x=>x.id===mv);if(!b||!$('mvD'))return;const l=livres($('mvD').value,b.dur,b.ag,b.id);
+ $('mvH').innerHTML=l.length?l.map(t=>`<button class="opt" onclick="mvOk(${t})">${toT(t)}</button>`).join(''):'<span class="mut">Sem horas livres nesse dia.</span>'}
+async function mvOk(t){const b=D.bk.find(x=>x.id===mv);if(!b)return;const nd=$('mvD').value;const A=AG(b.ag);
+ const w=writeBatch(db);blocks(b).forEach(o=>w.delete(doc(db,'ocupados',o.id)));
+ const nb={...b,date:nd,start:t};blocks(nb).forEach(o=>w.set(doc(db,'ocupados',o.id),{ag:b.ag,date:nd,start:o.start,dur:A.step,bk:b.id}));
+ w.update(doc(db,'marcacoes',b.id),{date:nd,start:t,st:'confirmada'});
+ try{await w.commit();mv=null;agDate=nd;rAgenda()}catch(e){fail(e)}}
+async function canc(id){const b=D.bk.find(x=>x.id===id);if(!b)return;if(!confirm('Cancelar esta marcação?'))return;
+ const w=writeBatch(db);blocks(b).forEach(o=>w.delete(doc(db,'ocupados',o.id)));w.delete(doc(db,'marcacoes',id));
+ try{await w.commit()}catch(e){fail(e)}}
+function preencheM(){const f=D.fichas[$('mF').value];if(f){$('mN').value=f.nome;$('mT').value=f.tel;$('mA').value=f.ani;$('mI').value=f.idade||'';if($('mP')&&f.peso)$('mP').value=f.peso;if(f.esp)$('mE').value=f.esp}}
+function verLivres(){const d=durOf($('mS').value,$('mP')?$('mP').value:null);const l=livres(agDate,d,agSel);$('mH').innerHTML=l.length?l.map(t=>`<button class="opt" onclick="marcarM(${t},${d})">${toT(t)}</button>`).join(''):'<span class="mut">Sem horas livres neste dia.</span>'}
+async function marcarM(t,d){const n=$('mN').value.trim(),a=$('mA').value.trim(),tel=$('mT').value.trim();if(!n||!a){$('mMsg').innerHTML='<div class="msg err">Preencha nome e animal.</div>';return}
+ if(!tel){$('mMsg').innerHTML='<div class="msg err">O telemóvel é preciso (distingue animais com o mesmo nome).</div>';return}
+ const pv=$('mP')?$('mP').value:null;const K=upsert(n,tel,a,pv,$('mI').value.trim(),$('mE').value);const A=AG(agSel),id=newId();
+ const b={email:(D.fichas[K]&&D.fichas[K].email)||'',ag:agSel,date:agDate,start:t,dur:ocup(d,agSel),s:$('mS').value,p:pv||null,nome:n,tel,ani:a,obs:'',origem:'manual',st:'confirmada',fk:K,idade:$('mI').value.trim(),esp:$('mE').value,created:Date.now()};
+ const w=writeBatch(db);w.set(doc(db,'marcacoes',id),b);blocks(b).forEach(o=>w.set(doc(db,'ocupados',o.id),{ag:agSel,date:agDate,start:o.start,dur:A.step,bk:id}));
+ try{await w.commit();$('mH').innerHTML='';$('mMsg').innerHTML='<div class="msg ok">Marcação guardada.</div>'}catch(e){fail(e)}}
+function rHorario(){
+ $('tHorario').innerHTML=`<div class="card"><h3>Horas da agenda «${esc(AG(agSel).nome)}» (cada dia pode ter dois períodos)</h3><table>${[1,2,3,4,5,6,0].map(d=>{const j=AG(agSel).horario[d]||[];const g=(i,k)=>j[i]?j[i][k]:'';
+ return`<tr><td><b>${DIAS[d]}</b></td>${[0,1].map(i=>`<td><input type="time" value="${g(i,0)}" onchange="setH(${d},${i},0,this.value)"> – <input type="time" value="${g(i,1)}" onchange="setH(${d},${i},1,this.value)"></td>`).join('')}</tr>`}).join('')}</table>
+ <p class="small">O intervalo entre períodos (ex.: 13h–14h) fica sem marcações. Deixe vazio para dia fechado.</p></div>
+ <div class="card"><h3>Dias fechados (feriados, férias)</h3><div class="row"><input type="date" id="fD"><button class="btn sec sm" onclick="addF()">Fechar este dia</button></div>
+ <div class="opts" style="margin-top:8px">${C().fechados.filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)).sort().map(f=>`<button class="opt" onclick="rmF('${f}')">${fmt(f)} ✕</button>`).join('')||'<span class="mut">Nenhum.</span>'}</div></div>`}
+function setH(d,i,k,v){const H=AG(agSel).horario;const j=(H[d]=H[d]||[]);j[i]=j[i]||['',''];j[i][k]=v;H[d]=j.filter(x=>x&&x[0]&&x[1]);save()}
+function addF(){const v=$('fD').value;if(v&&!C().fechados.includes(v)){C().fechados.push(v);save();rHorario()}}
+function rmF(f){C().fechados=C().fechados.filter(x=>x!==f);save();rHorario()}
+function rServicos(){const A=AG(agSel),L=C().servicos.filter(s=>s.ag===agSel);
+ $('tServicos').innerHTML=A.usaPeso?`<div class="card"><h3>Tempo de cada serviço, por peso (em minutos)</h3><div style="overflow-x:auto"><table><tr><th>Serviço</th>${C().pesos.map(p=>`<th>${esc(p.nome)}</th>`).join('')}</tr>
+ ${L.map(s=>`<tr><td><input style="width:150px" value="${esc(s.nome)}" onchange="renS('${s.id}',this.value)"></td>${C().pesos.map(p=>`<td><input type="number" step="15" min="15" value="${dur(s.id,p.id)}" onchange="setD('${s.id}','${p.id}',this.value)"></td>`).join('')}</tr>`).join('')}</table></div>
+ <p class="small">Os valores que aqui estão são provisórios. Mude-os para os tempos reais.</p></div>`:`<div class="card"><h3>Tempo de cada serviço (em minutos)</h3><table><tr><th>Serviço</th><th>Minutos</th><th>Cliente marca online?</th></tr>
+ ${L.map(s=>`<tr><td><input style="width:200px" value="${esc(s.nome)}" onchange="renS('${s.id}',this.value)"></td><td><input type="number" step="5" min="5" value="${dur(s.id,'all')}" onchange="setD('${s.id}','all',this.value)"></td><td><input type="checkbox" style="width:auto" ${s.online!==false?'checked':''} onchange="setOnline('${s.id}',this.checked)"></td></tr>`).join('')}</table>
+ <p class="small">Os tempos são provisórios (confirme com o Vet Manager). Cada marcação ocupa blocos de ${A.step} minutos. Se desmarcar «online», só a equipa pode marcar esse tipo.</p></div>`}
+function setOnline(id,v){svc(id).online=v;save()}
+function setD(s,p,v){C().dur[s]=C().dur[s]||{};C().dur[s][p]=p==='all'?Math.max(5,Math.round(+v/5)*5):Math.max(15,Math.round(+v/15)*15);save();rServicos()}
+function renS(id,v){const s=C().servicos.find(x=>x.id===id);if(s&&v.trim()){s.nome=v.trim();save()}}
+function setStep(v){AG(agSel).step=+v;save()}function setEmailAg(v){AG(agSel).email=v;save()}function setCan(v){C().cancelHoras=Math.max(0,+v||0);save()}function setAnt(v){C().antecedenciaDias=+v;save()}function setMax(v){C().maxDias=+v;save()}
+function rDef(){
+ $('tDef').innerHTML=`<div class="card"><h3 style="margin-top:0">Agenda «${esc(AG(agSel).nome)}»</h3><label>Horários fechados: de quanto em quanto tempo (min)</label><select onchange="setStep(this.value)">${[10,15,20,30,60,90].map(n=>`<option ${AG(agSel).step===n?'selected':''}>${n}</option>`).join('')}</select>
+ <div class="small">Atenção: mudar isto só afeta marcações novas. Marcações já feitas mantêm os blocos que ocuparam.</div>
+ <label>Email dos avisos desta agenda</label><input value="${esc(AG(agSel).email)}" onchange="setEmailAg(this.value)"><div class="small">Por agora só serve de referência: os avisos aparecem na Agenda. O envio por email ainda não está ligado.</div><h3>Geral</h3>
+ <label>Dias de antecedência mínima (1 = só a partir de amanhã)</label><input type="number" min="0" value="${C().antecedenciaDias}" onchange="setAnt(this.value)">
+ <label>Horas de antecedência para o cliente cancelar ou mudar sozinho (24 = até 24 h antes)</label><input type="number" min="0" value="${C().cancelHoras}" onchange="setCan(this.value)">
+ <label>Quantos dias à frente o cliente pode marcar</label><input type="number" min="7" value="${C().maxDias}" onchange="setMax(this.value)">
+ </div>${role==='admin'?`<div class="card"><h3 style="margin-top:0">Quem tem acesso à Gestão</h3><div class="small">Responsável (fixo): marcacoescv@outlook.pt. A pessoa tem de entrar uma vez na app com o email dela (como um cliente); depois acrescenta aqui o email.</div>
+ ${(D.eq||[]).map(x=>`<div class="bk"><div><b>${esc(x.e)}</b><div class="mut">${x.role==='total'?'Vê tudo (banho e consultório, fichas)':'Só banho e tosquia'}</div></div><button class="btn sec sm" data-e="${esc(x.e)}" onclick="rmEq(this.dataset.e)">Retirar</button></div>`).join('')||'<div class="mut">Ainda ninguém.</div>'}
+ <label>Email a habilitar</label><input id="eqE" type="email" placeholder="email@exemplo.pt"><label>Acesso</label><select id="eqR"><option value="banho">Só banho e tosquia</option><option value="total">Tudo</option></select><button class="btn sm" style="margin-top:8px" onclick="addEq()">Habilitar</button></div>`:''}`}
+function addEq(){const e=$('eqE').value.trim().toLowerCase(),r=$('eqR').value;if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(e)||e.length>100)return toast('Email inválido.');if(!['banho','total'].includes(r))return;
+ setDoc(doc(db,'equipa',e),{role:r}).then(()=>toast('Habilitado: '+e)).catch(fail)}
+function rmEq(e){if(!confirm('Retirar o acesso a '+e+'?'))return;deleteDoc(doc(db,'equipa',e)).then(()=>toast('Acesso retirado.')).catch(fail)}
+
+/* ---------- fichas ---------- */
+function saveF(k){const f=D.fichas[k];if(!f||!isStaff||role==='banho')return;setDoc(doc(db,'fichas',k),{k,ani:String(f.ani||'').slice(0,60),nome:String(f.nome||'').slice(0,80),tel:String(f.tel||'').slice(0,30),peso:f.peso||'',idade:String(f.idade||'').slice(0,30),esp:f.esp||'',avisos:String(f.avisos||'').slice(0,300),email:String(f.email||''),notas:f.notas||[]}).catch(fail)}
+function upsert(nome,tel,ani,p,idade,esp){const k=fk(tel,ani);const f=D.fichas[k]||(D.fichas[k]={k,ani,nome,tel,peso:p||'',idade:'',esp:'',avisos:'',email:'',notas:[]});f.nome=nome;f.tel=tel;if(p)f.peso=p;if(idade)f.idade=idade;if(esp)f.esp=esp;saveF(k);return k}
+function ensureF(){if(!isStaff||role==='banho'||!fReady)return;D.bk.forEach(b=>{const k=fkOf(b);if(!D.fichas[k]){D.fichas[k]={k,ani:b.ani||'',nome:b.nome||'',tel:b.tel||'',peso:b.p||'',idade:b.idade||'',esp:b.esp||'',avisos:'',email:b.email||'',notas:[]};saveF(k)}})}
+function setF(k,c,v){const f=D.fichas[k];if(!f)return;f[c]=v;saveF(k)}
+function setFichaEmail(k,v){const f=D.fichas[k];if(!f)return;v=v.trim().toLowerCase();f.email=v;saveF(k);
+ const w=writeBatch(db);D.bk.filter(b=>fkOf(b)===k).forEach(b=>w.update(doc(db,'marcacoes',b.id),{email:v}));
+ f.notas.filter(n=>n.dono&&n.id).forEach(n=>{if(v)w.set(doc(db,'notasdono',n.id),{email:v,fk:k,ani:f.ani,date:n.date,txt:n.txt});else w.delete(doc(db,'notasdono',n.id))});
+ w.commit().catch(fail)}
+function rFichas(q){q=(q||'').toLowerCase();const l=Object.entries(D.fichas).filter(([k,f])=>!q||(f.ani+' '+f.nome+' '+f.tel).toLowerCase().includes(q)).sort((a,b)=>String(a[1].ani).localeCompare(String(b[1].ani)));
+ $('tFichas').innerHTML=`<div class="card"><input id="fq" placeholder="Procurar animal, dono ou telemóvel" value="${esc(q)}" oninput="rFichas(this.value);$('fq').focus()"><div style="margin-top:10px">${l.map(([k,f])=>`<div class="bk"><div><b>${esc(f.ani)}</b>${f.avisos?' <span style="color:#c0392b">⚠</span>':''}<div class="mut">${esc(f.nome)} · ${esc(f.tel)}${f.esp?' · '+esc(f.esp):''}${f.idade?' · '+esc(f.idade):''}${f.peso?' · '+esc(nomeP(f.peso)):''}</div></div><button class="btn sec sm" onclick="abrirFicha('${k}')">Abrir</button></div>`).join('')||'<span class="mut">Ainda não há fichas. Criam-se sozinhas quando há uma marcação.</span>'}</div></div>
+ <div class="card"><h3 style="margin-top:0">Criar ficha nova</h3><div class="row"><input id="nN" placeholder="Nome e apelido do dono"><input id="nTel" placeholder="Telemóvel"><input id="nA" placeholder="Nome do animal"><input id="nI" placeholder="Idade"></div>
+ <select id="nP" style="margin-top:8px">${C().pesos.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select><button class="btn sm" style="margin-top:8px" onclick="criarFicha()">Criar ficha</button><div id="nMsg"></div></div><div id="fOne"></div>`}
+function criarFicha(){const n=$('nN').value.trim(),t=$('nTel').value.trim(),a=$('nA').value.trim();if(!n||!t||!a){$('nMsg').innerHTML='<div class="msg err">Preencha dono, telemóvel e animal.</div>';return}
+ if(D.fichas[fk(t,a)]){$('nMsg').innerHTML='<div class="msg err">Já existe uma ficha com este telemóvel e este animal.</div>';return}
+ const k=upsert(n,t,a,$('nP').value,$('nI').value.trim());abrirFicha(k)}
+function abrirFicha(k){tab('Fichas');const f=D.fichas[k];if(!f){toast('A ficha ainda está a ser criada. Tente de novo daqui a um segundo.');return}const vis=D.bk.filter(b=>fkOf(b)===k).sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.start-a.start);
+ $('fOne').innerHTML=`<div class="card" id="fCard"><h2 style="margin-top:0">${esc(f.ani)}</h2><div class="mut">Telemóvel ${esc(f.tel)} (identifica a ficha)</div>
+ <div class="row" style="margin-top:8px"><div><label>Dono (nome e apelido)</label><input value="${esc(f.nome)}" onchange="setF('${k}','nome',this.value)"></div><div><label>Idade</label><input value="${esc(f.idade||'')}" onchange="setF('${k}','idade',this.value)"></div>
+ <div><label>Peso</label><select onchange="setF('${k}','peso',this.value)">${C().pesos.map(p=>`<option value="${p.id}" ${p.id===f.peso?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></div></div>
+ <label>Email do dono (liga a ficha à área do cliente dele)</label><input type="email" value="${esc(f.email||'')}" placeholder="Só se o dono quiser ver as notas na app" onchange="setFichaEmail('${k}',this.value)">
+ <label>Como é o animal / avisos (aparecem a vermelho na agenda)</label><input id="fAv" value="${esc(f.avisos)}" placeholder="Ex.: cão muito stressado, morde" onchange="setF('${k}','avisos',this.value)">
+ <h3>Histórico do animal (notas por visita)</h3>
+ <div class="row"><input type="date" id="nD" value="${iso(new Date())}" style="max-width:170px"><input id="nT" placeholder="Ex.: encontrei 1 carraça; correu bem" maxlength="300"><button class="btn sm" style="flex:0 0 auto" onclick="addNota('${k}')">Guardar nota</button></div>
+ ${agSel==='banho'?'<label style="font-weight:400"><input type="checkbox" id="nDono"> Mostrar esta nota ao dono (na área do cliente). Só aparece se a ficha tiver o email do dono. Se não marcar, é interna.</label>':'<div class="small" style="margin-top:6px">Notas do consultório são sempre internas (histórico clínico). O cliente só vê que houve uma visita.</div>'}
+ ${f.notas.slice().reverse().map((n,i)=>`<div class="bk"><div><b>${fmt(n.date)}</b> <span class="small">${n.dono?'👁 visível ao dono':'🔒 interna'}</span><div>${esc(n.txt)}</div></div><button class="btn red sm" onclick="delNota('${k}',${f.notas.length-1-i})">Apagar</button></div>`).join('')||'<div class="mut" style="margin-top:8px">Ainda sem notas.</div>'}
+ <h3>Fotos antes e depois</h3><div class="row"><div style="flex:0 0 auto"><select id="fTipo"><option value="antes">Antes</option><option value="depois">Depois</option></select></div><div><input type="file" id="fFoto" accept="image/*" onchange="addFoto('${k}')"></div></div><div id="fFotos" class="fotos"></div>
+ <h3>Visitas</h3>${vis.map(b=>`<div class="mut">${fmt(b.date)} ${toT(b.start)} · ${esc(nomeS(b.s))}</div>`).join('')||'<div class="mut">Sem visitas.</div>'}</div>`;
+ $('fCard').scrollIntoView({behavior:'smooth',block:'start'});verFotos(k)}
+let unF=null;
+function verFotos(k){if(unF)unF();unF=onSnapshot(query(collection(db,'fotos'),where('k','==',k)),s=>{const l=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.t-a.t);const E=$('fFotos');if(!E)return;
+ E.innerHTML=l.map(x=>`<div class="ft"><img src="${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.img)?x.img:''}" alt="" onclick="window.open(this.src)"><div class="small"><b>${x.tipo==='depois'?'Depois':'Antes'}</b> · ${fmt(x.date)}</div><button class="btn red sm" onclick="delFoto('${x.id}')">Apagar</button></div>`).join('')||'<div class="mut">Ainda sem fotos.</div>'},fail)}
+function addFoto(k){const fi=$('fFoto').files[0];if(!fi)return;const tipo=$('fTipo').value;const im=new Image();const u=URL.createObjectURL(fi);
+ im.onload=async()=>{const m=900,r=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  const img=c.toDataURL('image/jpeg',0.6);if(img.length>900000){toast('Foto demasiado grande.');return}
+  try{await setDoc(doc(db,'fotos',newId()),{k,tipo,img,t:Date.now(),date:iso(new Date())});$('fFoto').value='';toast('Foto guardada.')}catch(e){fail(e)}};
+ im.onerror=()=>toast('Não foi possível ler a foto.');im.src=u}
+function delFoto(id){if(confirm('Apagar esta foto?'))deleteDoc(doc(db,'fotos',id)).catch(fail)}
+function addNota(k){const f=D.fichas[k];const t=$('nT').value.trim();if(!t||!f)return;const dono=agSel==='banho'&&$('nDono')&&$('nDono').checked;
+ const n={id:newId(),date:$('nD').value||iso(new Date()),txt:t.slice(0,300),ag:agSel,dono:!!dono};f.notas.push(n);f.notas.sort((a,b)=>a.date.localeCompare(b.date));saveF(k);
+ if(dono&&f.email)setDoc(doc(db,'notasdono',n.id),{email:f.email,fk:k,ani:f.ani,date:n.date,txt:n.txt}).catch(fail);
+ if(dono&&!f.email)toast('Nota guardada, mas sem email do dono na ficha o cliente ainda não a vê.');abrirFicha(k)}
+function delNota(k,i){const f=D.fichas[k];if(!f||!confirm('Apagar esta nota?'))return;const n=f.notas.splice(i,1)[0];saveF(k);if(n&&n.id&&n.dono)deleteDoc(doc(db,'notasdono',n.id)).catch(()=>{});abrirFicha(k)}
+
+Object.assign(window,{addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
+renderServ();view(curView);renderHome();
+</script>
+</body>
+</html>
