@@ -38,7 +38,7 @@
 <li><a href="#loja">Loja</a></li>
 <li><a href="blog.html">Blog</a></li>
 <li><a href="#contactos">Contactos</a></li>
-<li><a class="cta" href="#marcacao">Marcar consulta</a></li>
+<li><a class="cta" href="/marcacoes/">Marcar consulta</a></li>
 </ul>
 </nav>
 </div>
@@ -52,8 +52,7 @@
 <h1>A saúde do seu <span>melhor amigo</span> em boas mãos.</h1>
 <p class="lead">Consultas, vacinação, desparasitação e acompanhamento para cães e gatos, com um médico veterinário perto de si. Animais exóticos são atendidos só com marcação prévia. Tem também loja no mesmo espaço, com alimentação seca, húmida e snacks, aberta a todos.</p>
 <div class="btns">
-<a class="btn btn-p" href="/marcacoes/">Marcar consulta online</a>
-<a class="btn btn-o" href="#marcacao">Marcar consulta</a>
+<a class="btn btn-p" href="/marcacoes/">Marcar consulta</a>
 <a class="btn btn-o" href="tel:+351910730466">Ligar</a>
 <a class="btn btn-o" href="#loja">Ver a loja</a>
 </div>
@@ -102,7 +101,7 @@
 <article class="card"><div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-3-4-9-1-8 5 1 5 5 9 8 9s7-4 8-9c1-6-5-9-8-5zM12 7c0-2 1-4 3-5"/></svg></div><h3>Nutrição</h3><p>Aconselhamento sobre a alimentação mais adequada à idade e ao estado de saúde.</p></article>
 <article class="card" style="grid-column:1/-1"><div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.500 15h9"/></svg></div><h3>Laboratório próprio</h3><p>Análises clínicas feitas no próprio consultório, para ajudar a chegar mais depressa ao diagnóstico e ao tratamento do seu animal.</p></article>
 </div>
-<div class="btns cta-row"><a class="btn btn-p" href="#marcacao">Marcar consulta</a><a class="btn btn-n" href="tel:+351910730466">Ligar</a></div>
+<div class="btns cta-row"><a class="btn btn-p" href="/marcacoes/">Marcar consulta</a><a class="btn btn-n" href="tel:+351910730466">Ligar</a></div>
 </div>
 </section>
 
@@ -123,7 +122,7 @@
 <figure class="pet"><img src="https://images.unsplash.com/photo-1559019207-0132b01efc30?auto=format&amp;fit=crop&amp;w=400&amp;h=400&amp;q=75" width="400" height="400" alt="Periquito amarelo e verde pousado" loading="lazy"><figcaption>Aves</figcaption></figure>
 <figure class="pet"><img src="https://images.unsplash.com/photo-1719613171943-7594876903b7?auto=format&amp;fit=crop&amp;w=400&amp;h=400&amp;q=75" width="400" height="400" alt="Tartaruga a caminhar na relva" loading="lazy"><figcaption>Répteis</figcaption></figure>
 </div>
-<div class="btns exo-cta"><a class="btn btn-p" href="#marcacao">Marcar consulta de exótico</a><a class="btn btn-n" href="tel:+351910730466">Ligar</a></div>
+<div class="btns exo-cta"><a class="btn btn-p" href="/marcacoes/">Marcar consulta de exótico</a><a class="btn btn-n" href="tel:+351910730466">Ligar</a></div>
 <p class="note petsnote">Furões e outros animais exóticos também só com marcação prévia. <span class="cred">Fotografias: Unsplash (Richard Laursen, engin akyurt, Elina Okolit, Zhaoli JIN, Ilona Froehlich, Ali Kazal).</span></p>
 </div>
 </section>
@@ -163,29 +162,12 @@
 </section>
 
 <section class="alt" id="marcacao">
-<div class="wrap split">
-<div>
+<div class="wrap">
 <p class="eyebrow">Consultas</p>
 <h2 class="title">Marque a sua consulta</h2>
-<p class="sub">Preencha o pedido e confirmamos o dia e a hora por telefone. O pedido é enviado diretamente para a nossa equipa.</p>
-<p class="note">Não temos serviço de urgência. Em situações urgentes, não use este formulário: dirija-se a um hospital veterinário com atendimento permanente.</p>
-</div>
-<form id="f-marcacao" novalidate>
-<div class="row2">
-<div><label for="m-nome">O seu nome</label><input id="m-nome" required maxlength="80" autocomplete="name"></div>
-<div><label for="m-tel">Telemóvel</label><input id="m-tel" required maxlength="20" inputmode="tel" autocomplete="tel"></div>
-</div>
-<div class="row2">
-<div><label for="m-animal">Nome do animal</label><input id="m-animal" required maxlength="60"></div>
-<div><label for="m-especie">Espécie</label><select id="m-especie"><option>Cão</option><option>Gato</option><option>Coelho</option><option>Roedor</option><option>Ave</option><option>Réptil</option><option>Furão</option><option>Outro exótico</option></select></div>
-</div>
-<p class="msg-exo note" id="m-exo" hidden>Animais exóticos são atendidos apenas com marcação prévia. Confirmaremos o dia e a hora consigo antes da consulta.</p>
-<div><label for="m-motivo">Motivo (breve)</label><textarea id="m-motivo" maxlength="500"></textarea></div>
-<label class="check"><input type="checkbox" id="m-ok" required><span>Aceito que os dados indicados sejam usados para contactar-me sobre esta marcação. <a href="privacidade.html">Política de privacidade</a>.</span></label>
-<input class="hp" id="m-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-<div class="msg" id="m-msg" role="status"></div>
-<button class="btn btn-p" type="submit">Enviar pedido</button>
-</form>
+<p class="sub">Marque online em poucos passos. Confirmamos o dia e a hora consigo. Se preferir, ligue-nos.</p>
+<div class="btns cta-row"><a class="btn btn-p" href="/marcacoes/">Marcar consulta online</a><a class="btn btn-n" href="tel:+351910730466">Ligar</a></div>
+<p class="note">Animais exóticos são atendidos apenas com marcação prévia. Não temos serviço de urgência: em situações urgentes, dirija-se a um hospital veterinário com atendimento permanente.</p>
 </div>
 </section>
 
