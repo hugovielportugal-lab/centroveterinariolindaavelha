@@ -306,7 +306,7 @@ async function doBook(s,f){
  localStorage.removeItem('cvla_pend');
  try{localStorage.setItem('cvla_cli',JSON.stringify({n:f.n,t:f.t,a:f.a}))}catch(e){}
  ['c2','c3','c4','c5'].forEach(x=>$(x).classList.add('hid'));
- $('done').innerHTML=`<div class="msg ok"><b>${A.confirmar?'Pedido enviado.':'Marcação registada.'}</b><br>${esc(f.a)} · ${esc(nomeS(s.s))}<br>${A.confirmar?'Preferência: ':''}${fmt(s.date)} às ${toT(s.start)}<br><span class="small">${A.confirmar?'Vamos ligar-lhe para confirmar o dia e a hora (o médico pode não estar nesse dia). ':'A nossa equipa já recebeu o seu pedido. '}Para alterar, ligue 910 730 466.</span></div><button class="btn sec" onclick="location.href=location.pathname">Nova marcação</button>`;
+ $('done').innerHTML=`<div class="msg ok"><b>${A.confirmar?'Pedido enviado.':'Marcação registada.'}</b><br>${esc(f.a)} · ${esc(nomeS(s.s))}<br>${A.confirmar?'Preferência: ':''}${fmt(s.date)} às ${toT(s.start)}<br><span class="small">${A.confirmar?'Vamos ligar-lhe para confirmar o dia e a hora (o médico pode não estar nesse dia). ':'A nossa equipa já recebeu o seu pedido. '}Para alterar, ligue 910 730 466.</span></div><div class="msg ok" style="margin-top:10px"><b>Instale a app do consultório</b><br><span class="small">Para receber lembretes, confirmar com um toque e ver o histórico do seu animal. ${instEv?'':isIOS?'No iPhone, no Safari: Partilhar › Adicionar ao ecrã principal.':'No menu do navegador: Instalar app.'}</span>${instEv?'<br><button class="btn sm" style="margin-top:6px" onclick="instalar()">Instalar a app</button>':''}</div><button class="btn sec" onclick="location.href=location.pathname">Nova marcação</button>`;
  sel={};renderServ()}
 async function resumePending(){
  const raw=localStorage.getItem('cvla_pend');if(!raw||!user)return;
@@ -362,8 +362,8 @@ function appCard(){const on=localStorage.getItem('cvla_push')==='1';
  `<div class="small" style="margin-top:8px">Ative os avisos para receber o lembrete da marcação e confirmar com um toque.</div>`+
  (on?'<div class="small" style="margin-top:6px">✔ Avisos ativos neste aparelho.</div>':'<button class="btn sm" style="margin-top:8px" onclick="ativaNotif()">Ativar avisos</button>')+'</div>'}
 function promoOff(){try{localStorage.setItem('cvla_promo',String(Date.now()))}catch(e){}renderPromo()}
-function renderPromo(){const E=$('promo');if(!E)return;let off=false;try{const t=+localStorage.getItem('cvla_promo')||0;off=Date.now()-t<7*864e5}catch(e){}
- if(isStand||off||curView!=='cli'||isStaff){E.innerHTML='';return}
+function renderPromo(){const E=$('promo');if(!E)return;let off=false;try{const t=+localStorage.getItem('cvla_promo')||0;off=Date.now()-t<864e5}catch(e){}
+ if(isStand||off||(curView!=='cli'&&curView!=='area')){E.innerHTML='';return}
  const how=instEv?'<button class="btn sm" onclick="instalar()">Instalar a app</button>':isIOS?'<div class="small" style="margin-top:6px;color:#d7e6ee">No iPhone, no Safari: toque em Partilhar e depois em «Adicionar ao ecrã principal».</div>':'<div class="small" style="margin-top:6px;color:#d7e6ee">No menu do navegador, escolha «Instalar app» ou «Adicionar ao ecrã principal».</div>';
  E.innerHTML=`<div class="card" style="background:var(--navy);color:#fff;border:0;margin-bottom:14px"><b style="font-size:16px">Instale a app do consultório</b><div style="margin:6px 0 10px;opacity:.9;font-size:14px;line-height:1.4">Receba lembretes e confirme a marcação com um toque. Veja o histórico do seu animal.</div>${how}<div style="margin-top:8px"><button class="btn sec sm" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" onclick="promoOff()">Agora não</button></div></div>`}
 async function instalar(){if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;renderArea();renderPromo()}
