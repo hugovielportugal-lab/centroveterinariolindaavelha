@@ -120,11 +120,11 @@ const app=initializeApp(FB),auth=getAuth(app),db=getFirestore(app);
 
 const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const HB={1:[['10:00','13:00'],['14:00','19:00']],2:[['10:00','13:00'],['14:00','19:00']],3:[['10:00','13:00'],['14:00','19:00']],4:[['10:00','13:00'],['14:00','19:00']],5:[['10:00','13:00'],['14:00','19:00']],6:[['10:00','13:00'],['14:00','19:00']],0:[]};
-const HC=[['10:00','13:00'],['14:00','19:00']];
+const HC=[['15:00','19:00']];
 const DEF={cancelHoras:24,antecedenciaDias:1,maxDias:30,fechados:[],
  agendas:[
   {id:'banho',nome:'Banho e tosquia',usaPeso:true,step:90,email:'marcacoes@centroveterinariolindaavelha.pt',horario:HB},
-  {id:'clinica',nome:'Consultas e exames',usaPeso:false,confirmar:true,step:60,email:'marcacoes@centroveterinariolindaavelha.pt',horario:{1:HC,2:HC,3:HC,4:HC,5:HC,6:[['10:00','14:00']],0:[]}}],
+  {id:'clinica',nome:'Consultas e exames',usaPeso:false,confirmar:true,step:30,email:'marcacoes@centroveterinariolindaavelha.pt',horario:{1:HC,2:HC,3:HC,4:HC,5:[['10:00','14:00']],6:[],0:[]}}],
  servicos:[{id:'bm',ag:'banho',nome:'Banho e tosquia à máquina'},{id:'bt',ag:'banho',nome:'Banho e tosquia à tesoura'},{id:'bc',ag:'banho',nome:'Banho pelo curto'},{id:'bh',ag:'banho',nome:'Banho pelo comprido com higiénica'},{id:'bl',ag:'banho',nome:'Banho pelo comprido (só banho)'},
   {id:'cc',ag:'clinica',nome:'Consulta'},{id:'ck',ag:'clinica',nome:'Check-up'},{id:'cv',ag:'clinica',nome:'Consulta de vacinação'},{id:'ca',ag:'clinica',nome:'Análises'},{id:'cs',ag:'clinica',online:false,nome:'Reavaliação (só a equipa marca)'},{id:'cd',ag:'clinica',online:false,nome:'Desparasitação (só a equipa marca)'}],
  pesos:[{id:'p1',nome:'Menos de 10 kg'},{id:'p2',nome:'10 a 20 kg'},{id:'p3',nome:'20 a 30 kg'},{id:'p4',nome:'30 a 40 kg'},{id:'p5',nome:'40 a 50 kg'},{id:'p6',nome:'50 kg ou mais'}],
@@ -267,7 +267,10 @@ function pickP(id){sel.p=id;sel.d=durOf(sel.s,id);if(id)[...$('oPeso').children]
  const dias=[];const hoje=new Date();for(let i=C().antecedenciaDias;i<=C().maxDias;i++){const d=new Date(hoje);d.setDate(d.getDate()+i);const s=iso(d);if(livres(s,sel.d,sel.ag).length)dias.push(s)}
  $('c3').classList.remove('hid');$('c4').classList.add('hid');$('c5').classList.add('hid');
  $('oDia').innerHTML=dias.length?dias.slice(0,14).map(s=>{const d=new Date(s+'T12:00');return`<button class="opt day" data-d="${s}" onclick="pickD('${s}')">${DIAS[d.getDay()].slice(0,3)}<small>${d.getDate()}/${d.getMonth()+1}</small></button>`}).join(''):'<span class="mut">Sem horários livres de momento. Ligue-nos: 910 730 466.</span>'}
-function pickD(s){sel.date=s;[...$('oDia').children].forEach(b=>b.classList.toggle('on',b.dataset.d===s));
+function pickD(s){sel.date=s;
+ {let n=$('hNota');if(!n){n=document.createElement('div');n.id='hNota';$('oHora').parentNode.insertBefore(n,$('oHora'))}
+  const wd=new Date(s+'T12:00').getDay();n.innerHTML=sel.ag==='clinica'&&![1,3,5].includes(wd)?'<div class="msg" style="background:#fff3dc;border:1px solid #e9c37a;color:#6b4a00;margin:0 0 10px">Neste dia o consultório não tem consultas fixas. Faça o pedido e nós entramos em contacto para confirmar se é possível.</div>':''}
+[...$('oDia').children].forEach(b=>b.classList.toggle('on',b.dataset.d===s));
  $('c4').classList.remove('hid');$('c5').classList.add('hid');
  $('oHora').innerHTML=livres(s,sel.d,sel.ag).map(t=>`<button class="opt" data-t="${t}" onclick="pickH(${t})">${toT(t)}</button>`).join('')}
 function pickH(t){sel.start=t;[...$('oHora').children].forEach(b=>b.classList.toggle('on',+b.dataset.t===t));$('c5').classList.remove('hid');
