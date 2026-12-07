@@ -392,23 +392,25 @@ function novaMarc(date,t){nv={date,t};const A=AG(agSel);const dt=new Date(date+'
  <div class="small" id="nvI" style="margin-top:6px"></div>
  <div class="row"><div><label>Dono (nome e apelido)</label><input id="nvN" maxlength="80"></div><div><label>Telemóvel</label><input id="nvTel" inputmode="tel" maxlength="30"></div></div>
  <div class="row"><div><label>Animal</label><input id="nvA" maxlength="60"></div><div><label>Idade</label><input id="nvIda" maxlength="30"></div><div><label>Espécie</label><select id="nvE"><option>Cão</option><option>Gato</option><option>Outro (exótico)</option></select></div></div>
+ <label>Email do cliente (opcional)</label><input id="nvEm" type="email" maxlength="120"><label style="font-weight:400"><input type="checkbox" id="nvEnv" checked> Enviar-lhe um email para entrar na app e ver a marcação</label>
  <label>Observações (opcional)</label><input id="nvO" maxlength="300"><div id="nvM"></div>
  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick="guardaNova()">Guardar marcação</button><button class="btn sec" onclick="$('dNova').close()">Cancelar</button></div>`;
  $('dNova').showModal();nvInfo()}
 function nvBusca(q){q=q.trim().toLowerCase();const R=$('nvR');if(q.length<2){R.innerHTML='';return}
  const l=Object.entries(D.fichas).filter(([k,f])=>(f.ani+' '+f.nome+' '+f.tel).toLowerCase().includes(q)).slice(0,6);
  R.innerHTML=l.map(([k,f])=>`<div class="bk" style="padding:8px"><div><b>${esc(f.ani)}</b><div class="mut">${esc(f.nome)} · ${esc(f.tel)}</div></div><button class="btn sec sm" data-k="${esc(k)}" onclick="nvEsc(this.dataset.k)">Escolher</button></div>`).join('')||'<div class="mut">Não encontrado. Preencha os dados abaixo para criar um cliente novo.</div>'}
-function nvEsc(k){const f=D.fichas[k];if(!f)return;$('nvN').value=f.nome||'';$('nvTel').value=f.tel||'';$('nvA').value=f.ani||'';$('nvIda').value=f.idade||'';if(f.esp)$('nvE').value=f.esp;if($('nvP')&&f.peso)$('nvP').value=f.peso;$('nvR').innerHTML='<div class="msg ok" style="margin:6px 0">Cliente escolhido: '+esc(f.ani)+'</div>';nvInfo()}
+function nvEsc(k){const f=D.fichas[k];if(!f)return;$('nvN').value=f.nome||'';$('nvTel').value=f.tel||'';$('nvA').value=f.ani||'';$('nvIda').value=f.idade||'';$('nvEm').value=f.email||'';if(f.esp)$('nvE').value=f.esp;if($('nvP')&&f.peso)$('nvP').value=f.peso;$('nvR').innerHTML='<div class="msg ok" style="margin:6px 0">Cliente escolhido: '+esc(f.ani)+'</div>';nvInfo()}
 function nvInfo(){if(!nv)return;const d=durOf($('nvS').value,$('nvP')?$('nvP').value:null);const ok=livres(nv.date,d,agSel).includes(nv.t);
  $('nvI').innerHTML=`Duração prevista: ${Math.floor(d/60)?Math.floor(d/60)+' h ':''}${d%60?d%60+' min':''} · `+(ok?'<b style="color:var(--ok)">cabe nesta hora</b>':'<b style="color:var(--bad)">não cabe aqui (hora ocupada ou fora do horário)</b>')}
 async function guardaNova(){const n=$('nvN').value.trim(),tel=$('nvTel').value.trim(),a=$('nvA').value.trim(),M=$('nvM');
  if(!n||!a||!tel){M.innerHTML='<div class="msg err">Preencha dono, telemóvel e animal.</div>';return}
  const pv=$('nvP')?$('nvP').value:null,sv=$('nvS').value,d=durOf(sv,pv);
  if(!livres(nv.date,d,agSel).includes(nv.t)){M.innerHTML='<div class="msg err">Esta hora não está livre para este serviço. Escolha outra.</div>';return}
+ const emV=$('nvEm').value.trim().toLowerCase();if(emV&&!okEm(emV)){M.innerHTML='<div class="msg err">O email não parece certo.</div>';return}
  const K=upsert(n,tel,a,pv,$('nvIda').value.trim(),$('nvE').value);const A=AG(agSel),id=newId();
- const b={email:(D.fichas[K]&&D.fichas[K].email)||'',ag:agSel,date:nv.date,start:nv.t,dur:ocup(d,agSel),s:sv,p:pv||null,nome:n,tel,ani:a,obs:$('nvO').value.trim(),origem:'manual',st:'confirmada',fk:K,idade:$('nvIda').value.trim(),esp:$('nvE').value,created:Date.now()};
+ const b={email:emCli(K,emV),ag:agSel,date:nv.date,start:nv.t,dur:ocup(d,agSel),s:sv,p:pv||null,nome:n,tel,ani:a,obs:$('nvO').value.trim(),origem:'manual',st:'confirmada',fk:K,idade:$('nvIda').value.trim(),esp:$('nvE').value,created:Date.now()};
  const w=writeBatch(db);w.set(doc(db,'marcacoes',id),b);blocks(b).forEach(o=>w.set(doc(db,'ocupados',o.id),{ag:agSel,date:nv.date,start:o.start,dur:A.step,bk:id}));
- try{await w.commit();$('dNova').close();toast('Marcação guardada.')}catch(e){fail(e)}}
+ try{await w.commit();$('dNova').close();toast('Marcação guardada.'+await convida(b.email,$('nvEnv').checked))}catch(e){fail(e)}}
 /* lote de confirmações */
 const amanha=()=>{const d=new Date();d.setDate(d.getDate()+1);return iso(d)};
 function listaAmanha(){return D.bk.filter(b=>b.date===amanha()&&b.ag===agSel&&b.st!=='pedido').sort((a,b)=>a.start-b.start)}
@@ -453,6 +455,7 @@ function rAgenda0(){
  <div class="row"><select id="mS">${C().servicos.filter(s=>s.ag===agSel).map(s=>`<option value="${s.id}">${esc(s.nome)}</option>`).join('')}</select>${A.usaPeso?`<select id="mP">${C().pesos.map(s=>`<option value="${s.id}">${esc(s.nome)}</option>`).join('')}</select>`:''}<select id="mE"><option>Cão</option><option>Gato</option><option>Outro (exótico)</option></select></div>
  <select id="mF" onchange="preencheM()" style="margin-top:8px"><option value="">— Animal novo (criar ficha) —</option>${Object.entries(D.fichas).sort((a,b)=>String(a[1].ani).localeCompare(String(b[1].ani))).map(([k,f])=>`<option value="${k}">${esc(f.ani)} · ${esc(f.nome)} · ${esc(f.tel)}</option>`).join('')}</select>
  <div class="row" style="margin-top:8px"><input id="mN" placeholder="Nome e apelido do dono"><input id="mT" placeholder="Telemóvel"><input id="mA" placeholder="Nome do animal"><input id="mI" placeholder="Idade"></div>
+ <div class="row" style="margin-top:6px"><input id="mEm" type="email" placeholder="Email do cliente (opcional)"><label style="font-weight:400;flex:1 1 100%"><input type="checkbox" id="mEnv" checked> Enviar-lhe um email para entrar na app e ver a marcação</label></div>
  <div class="row" style="margin-top:8px"><button class="btn sec" onclick="verLivres()">Ver horas livres neste dia</button></div><div class="opts" id="mH" style="margin-top:8px"></div><div id="mMsg"></div></div>`}
 async function pedirCf(id,via){const b=D.bk.find(x=>x.id===id);if(!b||!okId(b))return;
  let n=String(b.tel||'').replace(/\D/g,'');if(n.length===9)n='351'+n;
@@ -476,14 +479,18 @@ async function mvOk(t){const b=D.bk.find(x=>x.id===mv);if(!b)return;const nd=$('
 async function canc(id){const b=D.bk.find(x=>x.id===id);if(!b)return;if(!confirm('Cancelar esta marcação?'))return;
  const w=writeBatch(db);blocks(b).forEach(o=>w.delete(doc(db,'ocupados',o.id)));w.delete(doc(db,'marcacoes',id));
  try{await w.commit()}catch(e){fail(e)}}
-function preencheM(){const f=D.fichas[$('mF').value];if(f){$('mN').value=f.nome;$('mT').value=f.tel;$('mA').value=f.ani;$('mI').value=f.idade||'';if($('mP')&&f.peso)$('mP').value=f.peso;if(f.esp)$('mE').value=f.esp}}
+function preencheM(){const f=D.fichas[$('mF').value];if(f){$('mN').value=f.nome;$('mT').value=f.tel;$('mA').value=f.ani;$('mI').value=f.idade||'';$('mEm').value=f.email||'';if($('mP')&&f.peso)$('mP').value=f.peso;if(f.esp)$('mE').value=f.esp}}
 function verLivres(){const d=durOf($('mS').value,$('mP')?$('mP').value:null);const l=livres(agDate,d,agSel);$('mH').innerHTML=l.length?l.map(t=>`<button class="opt" onclick="marcarM(${t},${d})">${toT(t)}</button>`).join(''):'<span class="mut">Sem horas livres neste dia.</span>'}
+const okEm=e=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+function emCli(K,em){em=(em||'').trim().toLowerCase();if(em&&D.fichas[K]&&D.fichas[K].email!==em){D.fichas[K].email=em;saveF(K)}return em||(D.fichas[K]&&D.fichas[K].email)||''}
+async function convida(em,on){if(!on||!em)return'';try{await sendSignInLinkToEmail(auth,em,{url:location.origin+location.pathname,handleCodeInApp:true});return' Enviámos um email a '+em+' para o cliente entrar na app.'}catch(e){console.error(e);return' Não foi possível enviar o email ao cliente.'}}
 async function marcarM(t,d){const n=$('mN').value.trim(),a=$('mA').value.trim(),tel=$('mT').value.trim();if(!n||!a){$('mMsg').innerHTML='<div class="msg err">Preencha nome e animal.</div>';return}
  if(!tel){$('mMsg').innerHTML='<div class="msg err">O telemóvel é preciso (distingue animais com o mesmo nome).</div>';return}
+ const emV=$('mEm').value.trim().toLowerCase();if(emV&&!okEm(emV)){$('mMsg').innerHTML='<div class="msg err">O email não parece certo.</div>';return}
  const pv=$('mP')?$('mP').value:null;const K=upsert(n,tel,a,pv,$('mI').value.trim(),$('mE').value);const A=AG(agSel),id=newId();
- const b={email:(D.fichas[K]&&D.fichas[K].email)||'',ag:agSel,date:agDate,start:t,dur:ocup(d,agSel),s:$('mS').value,p:pv||null,nome:n,tel,ani:a,obs:'',origem:'manual',st:'confirmada',fk:K,idade:$('mI').value.trim(),esp:$('mE').value,created:Date.now()};
+ const b={email:emCli(K,emV),ag:agSel,date:agDate,start:t,dur:ocup(d,agSel),s:$('mS').value,p:pv||null,nome:n,tel,ani:a,obs:'',origem:'manual',st:'confirmada',fk:K,idade:$('mI').value.trim(),esp:$('mE').value,created:Date.now()};
  const w=writeBatch(db);w.set(doc(db,'marcacoes',id),b);blocks(b).forEach(o=>w.set(doc(db,'ocupados',o.id),{ag:agSel,date:agDate,start:o.start,dur:A.step,bk:id}));
- try{await w.commit();$('mH').innerHTML='';$('mMsg').innerHTML='<div class="msg ok">Marcação guardada.</div>'}catch(e){fail(e)}}
+ try{await w.commit();const env=$('mEnv').checked;$('mH').innerHTML='';$('mMsg').innerHTML='<div class="msg ok">Marcação guardada.'+esc(await convida(b.email,env))+'</div>'}catch(e){fail(e)}}
 function rHorario(){
  $('tHorario').innerHTML=`<div class="card"><h3>Horas da agenda «${esc(AG(agSel).nome)}» (cada dia pode ter dois períodos)</h3><table>${[1,2,3,4,5,6,0].map(d=>{const j=AG(agSel).horario[d]||[];const g=(i,k)=>j[i]?j[i][k]:'';
  return`<tr><td><b>${DIAS[d]}</b></td>${[0,1].map(i=>`<td><input type="time" value="${g(i,0)}" onchange="setH(${d},${i},0,this.value)"> – <input type="time" value="${g(i,1)}" onchange="setH(${d},${i},1,this.value)"></td>`).join('')}</tr>`}).join('')}</table>
