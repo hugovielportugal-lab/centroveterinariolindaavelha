@@ -179,8 +179,9 @@ function livres(date,d0,ag,ign){
  const A=AG(ag),d=ocup(d0,ag);
  const dt=new Date(date+'T12:00');if(C().fechados.includes(date))return[];
  const jan=A.horario[dt.getDay()]||[];const oc=D.oc.filter(b=>b.date===date&&b.ag===ag&&b.bk!==ign);const out=[];
+ const nw=new Date(),hj=date===iso(nw)?nw.getHours()*60+nw.getMinutes()+60:-1;
  jan.forEach(([a,z])=>{for(let t=toMin(a);t+d<=toMin(z);t+=A.step){
-  if(!oc.some(b=>t<b.start+b.dur&&b.start<t+d))out.push(t)}});
+  if(t>=hj&&!oc.some(b=>t<b.start+b.dur&&b.start<t+d))out.push(t)}});
  return out}
 
 /* ---------- configuração ---------- */
@@ -247,7 +248,7 @@ const ICO={m:'<rect x="8" y="2" width="8" height="13" rx="3"/><path d="M12 6v3M7
 function icoOf(n){n=n.toLowerCase();return n.includes('máquina')||n.includes('maquina')?ICO.m:n.includes('vacin')?ICO.v:n.includes('anális')||n.includes('analis')?ICO.f:n.includes('check')?ICO.h:n.includes('tosquia')?ICO.t:n.includes('banho')?ICO.d:ICO.s}
 const BREVE=['banho'];
 function proxLivre(){const A=AG('clinica');if(!A||BREVE.includes('clinica'))return null;const sv=C().servicos.find(x=>x.ag==='clinica'&&x.online!==false);if(!sv)return null;const d=dur(sv.id,'all')||30;
- const hoje=new Date();for(let i=C().antecedenciaDias;i<=C().maxDias;i++){const dt=new Date(hoje);dt.setDate(dt.getDate()+i);const s=iso(dt);if(![1,3,5].includes(dt.getDay()))continue;const L=livres(s,d,'clinica');if(L.length)return{s:sv.id,date:s,t:L[0]}}return null}
+ const hoje=new Date();for(let i=0;i<=C().maxDias;i++){const dt=new Date(hoje);dt.setDate(dt.getDate()+i);const s=iso(dt);const L=livres(s,d,'clinica');if(L.length)return{s:sv.id,date:s,t:L[0]}}return null}
 function renderProx(){const E=$('proxBox');if(!E)return;if(!(cfgReady&&ocReady)||curView!=='cli'){E.classList.add('hid');return}
  const p=proxLivre();const dt=p?new Date(p.date+'T12:00'):null;
  E.classList.remove('hid');E.innerHTML=`<div class="card" style="border-color:var(--teal)">${p?`<div class="small" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--teal)">Próximo horário livre</div><div style="font-size:20px;font-weight:700;color:var(--navy);margin:4px 0 10px">${DIAS[dt.getDay()]}, ${dt.getDate()}/${dt.getMonth()+1} às ${toT(p.t)}</div><button class="btn" onclick="marcaProx()">Marcar este horário</button>`:'<div class="mut">Sem horários livres nos próximos dias. Ligue-nos: 910 730 466.</div>'}<div class="small" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">Av. 25 de Abril de 1974, n.º 14, Linda-a-Velha · Dr. Miguel Oliveira Pinto<br><a href="tel:+351910730466">Ligar 910 730 466</a> · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Centro+Veterin%C3%A1rio+Linda-a-Velha">Como chegar</a></div></div>`}
@@ -281,7 +282,7 @@ function pickS(id){sel={s:id,ag:svc(id).ag};renderServ();['c3','c4','c5'].forEac
  if(uw){$('oPeso').innerHTML=C().pesos.map(p=>`<button class="opt" onclick="pickP('${p.id}')">${esc(p.nome)}</button>`).join('');if(pre&&pre.p&&C().pesos.some(p=>p.id===pre.p))pickP(pre.p)}else pickP(null)}
 function pickP(id){sel.p=id;sel.d=durOf(sel.s,id);if(id)[...$('oPeso').children].forEach((b,i)=>b.classList.toggle('on',C().pesos[i].id===id));
  const h=Math.floor(sel.d/60),m=sel.d%60;$('durInfo').textContent='Tempo previsto: '+(h?h+' h ':'')+(m?m+' min':'');$('durInfo').style.display=id?'':'none';
- const dias=[];const hoje=new Date();for(let i=C().antecedenciaDias;i<=C().maxDias;i++){const d=new Date(hoje);d.setDate(d.getDate()+i);const s=iso(d);if(livres(s,sel.d,sel.ag).length)dias.push(s)}
+ const dias=[];const hoje=new Date();for(let i=0;i<=C().maxDias;i++){const d=new Date(hoje);d.setDate(d.getDate()+i);const s=iso(d);if(livres(s,sel.d,sel.ag).length)dias.push(s)}
  $('c3').classList.remove('hid');$('c4').classList.add('hid');$('c5').classList.add('hid');
  $('oDia').innerHTML=dias.length?dias.slice(0,14).map(s=>{const d=new Date(s+'T12:00');return`<button class="opt day" data-d="${s}" onclick="pickD('${s}')">${DIAS[d.getDay()].slice(0,3)}<small>${d.getDate()}/${d.getMonth()+1}</small></button>`}).join(''):'<span class="mut">Sem horários livres de momento. Ligue-nos: 910 730 466.</span>'}
 function pickD(s){sel.date=s;
