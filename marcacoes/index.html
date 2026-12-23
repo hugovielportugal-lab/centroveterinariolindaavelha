@@ -241,7 +241,7 @@ function startClient(){
 function startStaff(){
  if(role==='banho'){
   unsubs.push(onSnapshot(query(collection(db,'marcacoes'),where('ag','==','banho')),s=>{D.bk=s.docs.map(d=>({...d.data(),id:d.id})).filter(okId);refresh()},fail));
-  unsubs.push(onSnapshot(query(collection(db,'avisos'),where('ag','==','banho')),s=>{D.not=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.t-b.t);refresh()},fail));return}
+  unsubs.push(onSnapshot(query(collection(db,'avisos'),where('ag','==','banho')),s=>{D.not=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.t-b.t);refresh()},fail));unsubs.push(onSnapshot(collection(db,'fichas'),s=>{const m={};s.docs.forEach(d=>{const f=d.data();if(f&&f.k&&okK(f.k)){f.notas=Array.isArray(f.notas)?f.notas:[];m[f.k]=f}});D.fichas=m;fReady=true;ensureF();refresh()},fail));return}
  if(role==='admin')unsubs.push(onSnapshot(collection(db,'equipa'),s=>{D.eq=s.docs.map(d=>({e:d.id,role:(d.data()||{}).role})).sort((a,b)=>a.e.localeCompare(b.e));if(curTab==='Def'&&curView==='adm')rDef()},fail));
  unsubs.push(onSnapshot(collection(db,'marcacoes'),s=>{D.bk=s.docs.map(d=>({...d.data(),id:d.id})).filter(okId);ensureF();refresh()},fail));
  unsubs.push(onSnapshot(collection(db,'fichas'),s=>{const m={};s.docs.forEach(d=>{const f=d.data();if(f&&f.k&&okK(f.k)){f.notas=Array.isArray(f.notas)?f.notas:[];m[f.k]=f}});D.fichas=m;fReady=true;ensureF();refresh()},fail));
@@ -414,8 +414,8 @@ function marcarDaArea(k){const b=D.bk.find(x=>fkOf(x)===k);view('cli');if(b){$('
 
 /* ---------- GESTÃO ---------- */
 function setAg(id){agSel=id;tab(curTab)}
-function tab(n){if(role==='banho'){if(n!=='Horario')n='Agenda';agSel='banho'}curTab=n;$('agTabs').innerHTML=C().agendas.filter(a=>role!=='banho'||a.id==='banho').map(a=>`<button class="${a.id===agSel?'on':''}" onclick="setAg('${a.id}')">${esc(a.nome)}</button>`).join('');['Agenda','Fichas','Lemb','Horario','Servicos','Def'].forEach(x=>$('t'+x).classList.toggle('hid',x!==n));
- $('tabs').innerHTML=[['Agenda','Agenda'],['Fichas','Fichas'],['Lemb','Próximas datas'],['Horario','Horário'],['Servicos','Serviços'],['Def','Definições']].filter(x=>role!=='banho'||x[0]==='Agenda'||x[0]==='Horario').map(([k,l])=>`<button class="${k===n?'on':''}" onclick="tab('${k}')">${l}</button>`).join('');
+function tab(n){if(role==='banho'){if(n!=='Horario'&&n!=='Fichas')n='Agenda';agSel='banho'}curTab=n;$('agTabs').innerHTML=C().agendas.filter(a=>role!=='banho'||a.id==='banho').map(a=>`<button class="${a.id===agSel?'on':''}" onclick="setAg('${a.id}')">${esc(a.nome)}</button>`).join('');['Agenda','Fichas','Lemb','Horario','Servicos','Def'].forEach(x=>$('t'+x).classList.toggle('hid',x!==n));
+ $('tabs').innerHTML=[['Agenda','Agenda'],['Fichas','Fichas'],['Lemb','Próximas datas'],['Horario','Horário'],['Servicos','Serviços'],['Def','Definições']].filter(x=>role!=='banho'||x[0]==='Agenda'||x[0]==='Fichas'||x[0]==='Horario').map(([k,l])=>`<button class="${k===n?'on':''}" onclick="tab('${k}')">${l}</button>`).join('');
  ({Agenda:rAgenda,Fichas:()=>rFichas(),Lemb:rLemb,Horario:rHorario,Servicos:rServicos,Def:rDef})[n]()}
 let agDate=iso(new Date());
 function calClick(e,date){if(e.target.closest('.cb'))return;const el=e.currentTarget,r=el.getBoundingClientRect();const A=AG(agSel);
@@ -615,9 +615,9 @@ function addEq(){const e=$('eqE').value.trim().toLowerCase(),r=$('eqR').value;if
 function rmEq(e){if(!confirm('Retirar o acesso a '+e+'?'))return;deleteDoc(doc(db,'equipa',e)).then(()=>toast('Acesso retirado.')).catch(fail)}
 
 /* ---------- fichas ---------- */
-function saveF(k){const f=D.fichas[k];if(!f||!isStaff||role==='banho')return;setDoc(doc(db,'fichas',k),{k,ani:String(f.ani||'').slice(0,60),nome:String(f.nome||'').slice(0,80),tel:String(f.tel||'').slice(0,30),peso:f.peso||'',idade:String(f.idade||'').slice(0,30),esp:f.esp||'',avisos:String(f.avisos||'').slice(0,300),email:String(f.email||''),notas:f.notas||[]}).catch(fail)}
+function saveF(k){const f=D.fichas[k];if(!f||!isStaff)return;setDoc(doc(db,'fichas',k),{k,ani:String(f.ani||'').slice(0,60),nome:String(f.nome||'').slice(0,80),tel:String(f.tel||'').slice(0,30),peso:f.peso||'',idade:String(f.idade||'').slice(0,30),esp:f.esp||'',avisos:String(f.avisos||'').slice(0,300),email:String(f.email||''),notas:f.notas||[]}).catch(fail)}
 function upsert(nome,tel,ani,p,idade,esp){const k=fk(tel,ani);const f=D.fichas[k]||(D.fichas[k]={k,ani,nome,tel,peso:p||'',idade:'',esp:'',avisos:'',email:'',notas:[]});f.nome=nome;f.tel=tel;if(p)f.peso=p;if(idade)f.idade=idade;if(esp)f.esp=esp;saveF(k);return k}
-function ensureF(){if(!isStaff||role==='banho'||!fReady)return;D.bk.forEach(b=>{const k=fkOf(b);if(!D.fichas[k]){D.fichas[k]={k,ani:b.ani||'',nome:b.nome||'',tel:b.tel||'',peso:b.p||'',idade:b.idade||'',esp:b.esp||'',avisos:'',email:b.email||'',notas:[]};saveF(k)}})}
+function ensureF(){if(!isStaff||!fReady)return;D.bk.forEach(b=>{const k=fkOf(b);if(!D.fichas[k]){D.fichas[k]={k,ani:b.ani||'',nome:b.nome||'',tel:b.tel||'',peso:b.p||'',idade:b.idade||'',esp:b.esp||'',avisos:'',email:b.email||'',notas:[]};saveF(k)}})}
 function setF(k,c,v){const f=D.fichas[k];if(!f)return;f[c]=v;saveF(k)}
 function setFichaEmail(k,v){const f=D.fichas[k];if(!f)return;v=v.trim().toLowerCase();f.email=v;saveF(k);
  const w=writeBatch(db);D.bk.filter(b=>fkOf(b)===k).forEach(b=>w.update(doc(db,'marcacoes',b.id),{email:v}));
