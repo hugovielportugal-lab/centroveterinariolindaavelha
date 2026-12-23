@@ -77,7 +77,6 @@ dialog::backdrop{background:rgba(0,40,69,.5)}
 </style>
 </head>
 <body>
-
 <header><div class="lg"><img src="icon-192.png" alt=""><div><b>Centro Veterinário Linda-a-Velha</b><small>Marcações</small></div></div><div><button id="bArea" onclick="view('area')">Área do cliente</button> <button id="bAdm" style="display:none" onclick="toggleAdm()">Gestão</button> <button id="bPw" class="hid" onclick="abrirPw()">Palavra-passe</button> <button id="bOut" class="hid" onclick="sair()">Sair</button></div></header>
 <dialog id="dEm" style="border:0;border-radius:14px;padding:20px;max-width:360px;width:90%"><h3 style="margin-top:0">Quase lá</h3><div class="small">Abriu o link noutro navegador. Escreva o email para onde o recebeu, para concluir a entrada.</div><label>O seu email</label><input id="emIn" type="email" autocomplete="email"><button class="btn" style="margin-top:12px" onclick="emOk()">Continuar</button></dialog>
 <dialog id="dPw" style="border:0;border-radius:14px;padding:20px;max-width:360px;width:90%"><h3 style="margin-top:0">Escolha a sua palavra-passe</h3><div class="small">Escolha a sua palavra-passe. Da próxima vez entra só com o email e ela, sem pedir link.</div><label>Nova palavra-passe (mín. 8)</label><input id="pw1" type="password" autocomplete="new-password"><label>Repita</label><input id="pw2" type="password" autocomplete="new-password"><div id="pwM"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="guardaPw()">Guardar</button><button class="btn sec" onclick="$('dPw').close()">Mais tarde</button></div></dialog>
@@ -147,7 +146,7 @@ const DEF={cancelHoras:24,antecedenciaDias:1,maxDias:30,fechados:[],
 const $=id=>document.getElementById(id);
 let user=null,isStaff=false,role='',authReady=false,cfgReady=false,ocReady=false,fReady=false,cfgMissing=false;
 let curView=location.hash==='#gestao'?'adm':'cli',agSel='banho',curTab='Agenda',mv=null,sel={};
-let D={cfg:structuredClone(DEF),oc:[],bk:[],fichas:{},not:[],nd:[]};
+let D={cfg:structuredClone(DEF),oc:[],bk:[],fichas:{},not:[],nd:[],exc:{}};
 let unsubs=[];const stop=()=>{unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]};
 let readyRes;const ready=new Promise(r=>readyRes=r);
 const chkReady=()=>{if(cfgReady&&ocReady)readyRes()};
@@ -175,10 +174,13 @@ const fail=e=>{console.error(e);toast('Não foi possível guardar ('+((e&&e.code
 const blocks=b=>{const st=AG(b.ag).step,o=[];for(let t=b.start;t<b.start+b.dur;t+=st)o.push({id:b.ag+'_'+b.date+'_'+t,start:t});return o};
 
 /* ---------- disponibilidade (usa só os blocos ocupados, sem dados pessoais) ---------- */
+function EX(ag,date){return((D.exc||{})[ag]||{})[date]||((C().excecoes||{})[ag]||{})[date]}
+function EXall(ag){return Object.assign({},(C().excecoes||{})[ag]||{},(D.exc||{})[ag]||{})}
+function janelas(ag,date){const ex=EX(ag,date);if(ex)return ex;if(C().fechados.includes(date))return[];return AG(ag).horario[new Date(date+'T12:00').getDay()]||[]}
 function livres(date,d0,ag,ign){
  const A=AG(ag),d=ocup(d0,ag);
- const dt=new Date(date+'T12:00');if(C().fechados.includes(date))return[];
- const jan=A.horario[dt.getDay()]||[];const oc=D.oc.filter(b=>b.date===date&&b.ag===ag&&b.bk!==ign);const out=[];
+ const jan=janelas(ag,date);if(!jan.length)return[];
+const oc=D.oc.filter(b=>b.date===date&&b.ag===ag&&b.bk!==ign);const out=[];
  const nw=new Date(),hj=date===iso(nw)?nw.getHours()*60+nw.getMinutes()+60:-1;
  jan.forEach(([a,z])=>{for(let t=toMin(a);t+d<=toMin(z);t+=A.step){
   if(t>=hj&&!oc.some(b=>t<b.start+b.dur&&b.start<t+d))out.push(t)}});
@@ -192,6 +194,7 @@ onSnapshot(doc(db,'config','main'),s=>{cfgReady=true;cfgMissing=!s.exists();
  if(s.exists()){try{D.cfg=Object.assign(structuredClone(DEF),JSON.parse(s.data().json));D.cfg.agendas.forEach(a=>{if(a.id==='clinica'&&a.nome==='Consultório')a.nome='Consultas e exames'})}catch(e){}}
  else if(isStaff){saveCfg()}
  chkReady();renderServ();refresh()},e=>{cfgReady=true;chkReady();renderServ()});
+onSnapshot(collection(db,'excecoes'),s=>{D.exc={};s.docs.forEach(d=>{D.exc[d.id]=d.data().m||{}});renderServ();refresh()},e=>{});
 onSnapshot(query(collection(db,'ocupados'),where('date','>=',iso(new Date()))),s=>{ocReady=true;D.oc=s.docs.map(d=>d.data());chkReady();renderServ();refresh()},e=>{ocReady=true;chkReady();renderServ()});
 
 /* ---------- login por link ---------- */
@@ -246,7 +249,7 @@ function startStaff(){
 /* ---------- CLIENTE: marcar ---------- */
 const ICO={m:'<rect x="8" y="2" width="8" height="13" rx="3"/><path d="M12 6v3M7 15h10v3H7zM9 18v3M12 18v3M15 18v3"/>',t:'<path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>',d:'<path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-2zM6 12V6.5a2.5 2.5 0 0 1 5 0M7 19l-1 2M17 19l1 2"/><circle cx="15" cy="6" r="1"/><circle cx="18" cy="8" r=".9"/><circle cx="18.5" cy="4.5" r=".7"/>',s:'<path d="M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',v:'<path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3a1 1 0 0 1-.7.3H5v-3a1 1 0 0 1 .3-.7L15.5 5.5M9 11l4 4M5 19l-3 3M14 4l6 6"/>',f:'<path d="M9 3h6M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3"/>',h:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>'};
 function icoOf(n){n=n.toLowerCase();return n.includes('máquina')||n.includes('maquina')?ICO.m:n.includes('vacin')?ICO.v:n.includes('anális')||n.includes('analis')?ICO.f:n.includes('check')?ICO.h:n.includes('tosquia')?ICO.t:n.includes('banho')?ICO.d:ICO.s}
-const BREVE=['banho'];
+const BREVE=[];
 function proxLivre(){const A=AG('clinica');if(!A||BREVE.includes('clinica'))return null;const sv=C().servicos.find(x=>x.ag==='clinica'&&x.online!==false);if(!sv)return null;const d=dur(sv.id,'all')||30;
  const hoje=new Date();for(let i=0;i<=C().maxDias;i++){const dt=new Date(hoje);dt.setDate(dt.getDate()+i);const s=iso(dt);const L=livres(s,d,'clinica');if(L.length)return{s:sv.id,date:s,t:L[0]}}return null}
 function renderProx(){const E=$('proxBox');if(!E)return;if(!(cfgReady&&ocReady)||curView!=='cli'){E.classList.add('hid');return}
@@ -405,8 +408,8 @@ function marcarDaArea(k){const b=D.bk.find(x=>fkOf(x)===k);view('cli');if(b){$('
 
 /* ---------- GESTÃO ---------- */
 function setAg(id){agSel=id;tab(curTab)}
-function tab(n){if(role==='banho'){n='Agenda';agSel='banho'}curTab=n;$('agTabs').innerHTML=C().agendas.filter(a=>role!=='banho'||a.id==='banho').map(a=>`<button class="${a.id===agSel?'on':''}" onclick="setAg('${a.id}')">${esc(a.nome)}</button>`).join('');['Agenda','Fichas','Lemb','Horario','Servicos','Def'].forEach(x=>$('t'+x).classList.toggle('hid',x!==n));
- $('tabs').innerHTML=[['Agenda','Agenda'],['Fichas','Fichas'],['Lemb','Próximas datas'],['Horario','Horário'],['Servicos','Serviços'],['Def','Definições']].filter(x=>role!=='banho'||x[0]==='Agenda').map(([k,l])=>`<button class="${k===n?'on':''}" onclick="tab('${k}')">${l}</button>`).join('');
+function tab(n){if(role==='banho'){if(n!=='Horario')n='Agenda';agSel='banho'}curTab=n;$('agTabs').innerHTML=C().agendas.filter(a=>role!=='banho'||a.id==='banho').map(a=>`<button class="${a.id===agSel?'on':''}" onclick="setAg('${a.id}')">${esc(a.nome)}</button>`).join('');['Agenda','Fichas','Lemb','Horario','Servicos','Def'].forEach(x=>$('t'+x).classList.toggle('hid',x!==n));
+ $('tabs').innerHTML=[['Agenda','Agenda'],['Fichas','Fichas'],['Lemb','Próximas datas'],['Horario','Horário'],['Servicos','Serviços'],['Def','Definições']].filter(x=>role!=='banho'||x[0]==='Agenda'||x[0]==='Horario').map(([k,l])=>`<button class="${k===n?'on':''}" onclick="tab('${k}')">${l}</button>`).join('');
  ({Agenda:rAgenda,Fichas:()=>rFichas(),Lemb:rLemb,Horario:rHorario,Servicos:rServicos,Def:rDef})[n]()}
 let agDate=iso(new Date());
 function calClick(e,date){if(e.target.closest('.cb'))return;const el=e.currentTarget,r=el.getBoundingClientRect();const A=AG(agSel);
@@ -453,8 +456,9 @@ function calSem(){
  const A=AG(agSel);const d0=new Date(agDate+'T12:00');d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
  const all=[];for(let i=0;i<7;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);all.push(d)}
  const bw=D.bk.filter(b=>b.ag===agSel&&all.some(d=>iso(d)===b.date));
- const dias=all.filter(d=>(A.horario[d.getDay()]||[]).length||bw.some(b=>b.date===iso(d)));
+ const dias=all.filter(d=>(A.horario[d.getDay()]||[]).length||EX(agSel,iso(d))||bw.some(b=>b.date===iso(d)));
  let t0=1440,t1=0;[0,1,2,3,4,5,6].forEach(w=>(A.horario[w]||[]).forEach(j=>{t0=Math.min(t0,toMin(j[0]));t1=Math.max(t1,toMin(j[1]))}));
+ all.forEach(d=>(EX(agSel,iso(d))||[]).forEach(j=>{t0=Math.min(t0,toMin(j[0]));t1=Math.max(t1,toMin(j[1]))}));
  bw.forEach(b=>{t0=Math.min(t0,b.start);t1=Math.max(t1,b.start+b.dur)});if(t1<=t0){t0=600;t1=1140}
  t0=Math.floor(t0/60)*60;t1=Math.ceil(t1/60)*60;const PX=.95,H=(t1-t0)*PX,hoje=iso(new Date());
  const horas=[];for(let m=t0;m<=t1;m+=60)horas.push(m);
@@ -462,7 +466,7 @@ function calSem(){
  const nAm=listaAmanha().filter(b=>b.cf!=='ok').length;
  return`<div class="card">${nAm?`<button class="btn" style="width:100%;margin-bottom:12px" onclick="abrirLote()">Pedir confirmação aos ${nAm} de amanhã</button>`:''}<div class="row" style="justify-content:space-between;margin-bottom:10px"><div style="flex:0 0 auto"><b>Semana de ${fim(all[0])} a ${fim(all[6])}</b></div><div style="flex:0 0 auto;display:flex;gap:6px"><button class="btn sec sm" onclick="agSemMove(-7)">‹</button><button class="btn sec sm" onclick="agHoje()">Hoje</button><button class="btn sec sm" onclick="agSemMove(7)">›</button></div></div>
  <div id="sem"><div class="hc"><div style="position:relative;height:36px"></div><div style="position:relative;height:${H}px">${horas.map(m=>`<div style="top:${(m-t0)*PX}px">${String(m/60)}h</div>`).join('')}</div></div>
- ${dias.map(d=>{const s=iso(d),fechado=C().fechados.includes(s);const w=fechado?[]:(A.horario[d.getDay()]||[]);
+ ${dias.map(d=>{const s=iso(d),fechado=!EX(agSel,s)&&C().fechados.includes(s);const w=EX(agSel,s)||(fechado?[]:(A.horario[d.getDay()]||[]));
   return`<div class="col"><div class="cab ${s===agDate?'on':''} ${s===hoje?'hj':''}" onclick="agDia('${s}')">${DIAS[d.getDay()].slice(0,3)}<small>${fim(d)}${fechado?' · fechado':''}</small></div><div style="position:relative;height:${H}px;cursor:pointer" data-t0="${t0}" data-px="${PX}" onclick="calClick(event,'${s}')">
   ${w.map(j=>`<div class="jan" style="top:${(toMin(j[0])-t0)*PX}px;height:${(toMin(j[1])-toMin(j[0]))*PX}px"></div>`).join('')}${horas.map(m=>`<div class="ln" style="top:${(m-t0)*PX}px"></div>`).join('')}
   ${bw.filter(b=>b.date===s).map(b=>`<div class="cb ${b.st==='pedido'?'pd':b.cf==='ok'?'ok':''}" style="top:${(b.start-t0)*PX}px;height:${Math.max(24,b.dur*PX-2)}px" onclick="event.stopPropagation();agDia('${s}')"><b>${toT(b.start)} ${esc(b.ani)}${b.cf==='ok'?' ✔':b.cf==='pedida'?' 📨':''}</b>${esc(nomeS(b.s))}</div>`).join('')}</div></div>`}).join('')}</div>
@@ -520,11 +524,23 @@ async function marcarM(t,d){const n=$('mN').value.trim(),a=$('mA').value.trim(),
  const w=writeBatch(db);w.set(doc(db,'marcacoes',id),b);blocks(b).forEach(o=>w.set(doc(db,'ocupados',o.id),{ag:agSel,date:agDate,start:o.start,dur:A.step,bk:id}));
  try{await w.commit();const env=$('mEnv').checked;$('mH').innerHTML='';$('mMsg').innerHTML='<div class="msg ok">Marcação guardada.'+esc(await convida(b.email,env))+'</div>'}catch(e){fail(e)}}
 function rHorario(){
- $('tHorario').innerHTML=`<div class="card"><h3>Horas da agenda «${esc(AG(agSel).nome)}» (cada dia pode ter dois períodos)</h3><table>${[1,2,3,4,5,6,0].map(d=>{const j=AG(agSel).horario[d]||[];const g=(i,k)=>j[i]?j[i][k]:'';
+ const semana=`<div class="card"><h3>Horas da agenda «${esc(AG(agSel).nome)}» (cada dia pode ter dois períodos)</h3><table>${[1,2,3,4,5,6,0].map(d=>{const j=AG(agSel).horario[d]||[];const g=(i,k)=>j[i]?j[i][k]:'';
  return`<tr><td><b>${DIAS[d]}</b></td>${[0,1].map(i=>`<td><input type="time" value="${g(i,0)}" onchange="setH(${d},${i},0,this.value)"> – <input type="time" value="${g(i,1)}" onchange="setH(${d},${i},1,this.value)"></td>`).join('')}</tr>`}).join('')}</table>
- <p class="small">O intervalo entre períodos (ex.: 13h–14h) fica sem marcações. Deixe vazio para dia fechado.</p></div>
- <div class="card"><h3>Dias fechados (feriados, férias)</h3><div class="row"><input type="date" id="fD"><button class="btn sec sm" onclick="addF()">Fechar este dia</button></div>
- <div class="opts" style="margin-top:8px">${C().fechados.filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)).sort().map(f=>`<button class="opt" onclick="rmF('${f}')">${fmt(f)} ✕</button>`).join('')||'<span class="mut">Nenhum.</span>'}</div></div>`}
+ <p class="small">O intervalo entre períodos (ex.: 13h–14h) fica sem marcações. Deixe vazio para dia fechado.</p></div>`;
+ const exCard=`<div class="card"><h3>Abrir um dia só (fora do horário normal)</h3><div class="row"><input type="date" id="eD"></div>
+ <div class="row" style="margin-top:8px"><input type="time" id="eA"> – <input type="time" id="eZ"></div>
+ <div class="row" style="margin-top:8px"><input type="time" id="eA2"> – <input type="time" id="eZ2"><span class="small">(2.º período, se precisar)</span></div>
+ <button class="btn sec sm" style="margin-top:8px" onclick="addE()">Abrir este dia</button>
+ <p class="small">Este dia fica aberto só com estas horas, mesmo que o dia da semana esteja fechado. Se já existir, é substituído.</p>
+ <div class="opts" style="margin-top:8px">${Object.entries(EXall(agSel)).sort().map(([d,j])=>`<button class="opt" onclick="rmE('${d}')">${fmt(d)} · ${j.map(x=>x[0]+'–'+x[1]).join(' e ')} ✕</button>`).join('')||'<span class="mut">Nenhum.</span>'}</div></div>`;
+ const fechCard=`<div class="card"><h3>Dias fechados (feriados, férias)</h3><div class="row"><input type="date" id="fD"><button class="btn sec sm" onclick="addF()">Fechar este dia</button></div>
+ <div class="opts" style="margin-top:8px">${C().fechados.filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)).sort().map(f=>`<button class="opt" onclick="rmF('${f}')">${fmt(f)} ✕</button>`).join('')||'<span class="mut">Nenhum.</span>'}</div></div>`;
+ $('tHorario').innerHTML=role==='banho'?exCard:semana+exCard+fechCard}
+function addE(){const d=$('eD').value;const P=[[$('eA').value,$('eZ').value],[$('eA2').value,$('eZ2').value]].filter(x=>x[0]&&x[1]&&x[0]<x[1]);if(!d||!P.length){toast('Escolha o dia e as horas (início antes do fim).');return}
+ if(role==='banho'){const m=Object.assign({},D.exc[agSel]||{});m[d]=P;D.exc[agSel]=m;setDoc(doc(db,'excecoes',agSel),{m,v:Date.now()}).catch(fail);rHorario();toast('Dia aberto.');return}
+ const c=C();c.excecoes=c.excecoes||{};(c.excecoes[agSel]=c.excecoes[agSel]||{})[d]=P;if(D.exc[agSel]&&D.exc[agSel][d]){const m=Object.assign({},D.exc[agSel]);delete m[d];D.exc[agSel]=m;setDoc(doc(db,'excecoes',agSel),{m,v:Date.now()}).catch(fail)}save();rHorario();toast('Dia aberto.')}
+function rmE(d){const c=C();if(c.excecoes&&c.excecoes[agSel]&&c.excecoes[agSel][d]){delete c.excecoes[agSel][d];save()}
+ if(D.exc[agSel]&&D.exc[agSel][d]){const m=Object.assign({},D.exc[agSel]);delete m[d];D.exc[agSel]=m;setDoc(doc(db,'excecoes',agSel),{m,v:Date.now()}).catch(fail)}rHorario()}
 function setH(d,i,k,v){const H=AG(agSel).horario;const j=(H[d]=H[d]||[]);j[i]=j[i]||['',''];j[i][k]=v;H[d]=j.filter(x=>x&&x[0]&&x[1]);save()}
 function addF(){const v=$('fD').value;if(v&&!C().fechados.includes(v)){C().fechados.push(v);save();rHorario()}}
 function rmF(f){C().fechados=C().fechados.filter(x=>x!==f);save();rHorario()}
@@ -612,7 +628,7 @@ function addNota(k){const f=D.fichas[k];const t=$('nT').value.trim();if(!t||!f)r
  if(dono&&!f.email)toast('Nota guardada, mas sem email do dono na ficha o cliente ainda não a vê.');abrirFicha(k)}
 function delNota(k,i){const f=D.fichas[k];if(!f||!confirm('Apagar esta nota?'))return;const n=f.notas.splice(i,1)[0];saveF(k);if(n&&n.id&&n.dono)deleteDoc(doc(db,'notasdono',n.id)).catch(()=>{});abrirFicha(k)}
 
-Object.assign(window,{verInst,setInt,rapido,marcaProx,delAviso,limpaAvisos,enviaLemb,lembFeito,renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
+Object.assign(window,{addE,rmE,verInst,setInt,rapido,marcaProx,delAviso,limpaAvisos,enviaLemb,lembFeito,renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
 renderServ();view(curView);renderHome();
 </script>
 </body>
