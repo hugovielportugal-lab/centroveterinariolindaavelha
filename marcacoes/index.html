@@ -71,7 +71,7 @@ td input{padding:7px;width:70px}th{font-size:12px;color:var(--mut)}
 #sem .cab small{display:block;font-weight:400;color:var(--mut);font-size:10px}#sem .cab.on{background:var(--navy);color:#fff}#sem .cab.on small{color:#9fe5ea}#sem .cab.hj small{color:var(--teal);font-weight:700}
 #sem .jan{position:absolute;left:0;right:0;background:#fff}
 #sem .ln{position:absolute;left:0;right:0;border-top:1px solid #edf2f4}
-.cb{position:absolute;left:2px;right:2px;border-radius:8px;padding:3px 5px;font-size:11px;line-height:1.25;overflow:hidden;cursor:pointer;background:#d6f0f2;border-left:4px solid var(--teal);color:var(--navy);z-index:2}
+.cb{touch-action:pan-y;user-select:none;position:absolute;left:2px;right:2px;border-radius:8px;padding:3px 5px;font-size:11px;line-height:1.25;overflow:hidden;cursor:pointer;background:#d6f0f2;border-left:4px solid var(--teal);color:var(--navy);z-index:2}
 .cb.pd{background:#fff0d6;border-left-color:#e09a1a}.cb.ok{background:#dff3e6;border-left-color:#1e9d55}.cb b{display:block}
 dialog::backdrop{background:rgba(0,40,69,.5)}
 </style>
@@ -473,10 +473,36 @@ function calSem(){
  return`<div class="card">${nAm?`<button class="btn" style="width:100%;margin-bottom:12px" onclick="abrirLote()">Pedir confirmação aos ${nAm} de amanhã</button>`:''}<div class="row" style="justify-content:space-between;margin-bottom:10px"><div style="flex:0 0 auto"><b>Semana de ${fim(all[0])} a ${fim(all[6])}</b></div><div style="flex:0 0 auto;display:flex;gap:6px"><button class="btn sec sm" onclick="agSemMove(-7)">‹</button><button class="btn sec sm" onclick="agHoje()">Hoje</button><button class="btn sec sm" onclick="agSemMove(7)">›</button></div></div>
  <div id="sem"><div class="hc"><div style="position:relative;height:36px"></div><div style="position:relative;height:${H}px">${horas.map(m=>`<div style="top:${(m-t0)*PX}px">${String(m/60)}h</div>`).join('')}</div></div>
  ${dias.map(d=>{const s=iso(d),fechado=!EX(agSel,s)&&C().fechados.includes(s);const w=EX(agSel,s)||(fechado?[]:(A.horario[d.getDay()]||[]));
-  return`<div class="col"><div class="cab ${s===agDate?'on':''} ${s===hoje?'hj':''}" onclick="agDia('${s}')">${DIAS[d.getDay()].slice(0,3)}<small>${fim(d)}${fechado?' · fechado':''}</small></div><div style="position:relative;height:${H}px;cursor:pointer" data-t0="${t0}" data-px="${PX}" onclick="calClick(event,'${s}')">
+  return`<div class="col"><div class="cab ${s===agDate?'on':''} ${s===hoje?'hj':''}" onclick="agDia('${s}')">${DIAS[d.getDay()].slice(0,3)}<small>${fim(d)}${fechado?' · fechado':''}</small></div><div style="position:relative;height:${H}px;cursor:pointer" data-t0="${t0}" data-px="${PX}" data-date="${s}" onclick="calClick(event,'${s}')">
   ${w.map(j=>`<div class="jan" style="top:${(toMin(j[0])-t0)*PX}px;height:${(toMin(j[1])-toMin(j[0]))*PX}px"></div>`).join('')}${horas.map(m=>`<div class="ln" style="top:${(m-t0)*PX}px"></div>`).join('')}
-  ${bw.filter(b=>b.date===s).map(b=>`<div class="cb ${b.st==='pedido'?'pd':b.cf==='ok'?'ok':''}" style="top:${(b.start-t0)*PX}px;height:${Math.max(24,b.dur*PX-2)}px" onclick="event.stopPropagation();abreM('${b.id}','${s}')"><b>${toT(b.start)} ${esc(b.ani)}${b.cf==='ok'?' ✔':b.cf==='pedida'?' 📨':''}</b>${esc(nomeS(b.s))}</div>`).join('')}</div></div>`}).join('')}</div>
+  ${bw.filter(b=>b.date===s).map(b=>`<div class="cb ${b.st==='pedido'?'pd':b.cf==='ok'?'ok':''}" data-id="${b.id}" style="top:${(b.start-t0)*PX}px;height:${Math.max(24,b.dur*PX-2)}px" onclick="event.stopPropagation();abreM('${b.id}','${s}')"><b>${toT(b.start)} ${esc(b.ani)}${b.cf==='ok'?' ✔':b.cf==='pedida'?' 📨':''}</b>${esc(nomeS(b.s))}</div>`).join('')}</div></div>`}).join('')}</div>
  <div class="small" style="margin-top:8px"><span style="color:var(--teal)">■</span> confirmada · <span style="color:#e09a1a">■</span> pedido a confirmar · <span style="color:#1e9d55">■</span> cliente confirmou ✔ · 📨 confirmação pedida. Toque numa marcação para ver os detalhes e as ações. Toque numa hora livre para criar uma marcação.</div></div>`}
+
+/* arrastar marcações no calendário */
+let DR=null;
+function drEnd(){if(DR){clearTimeout(DR.tm);DR=null}}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.cb[data-id]');if(!el||e.button>0)return;const b=D.bk.find(x=>x.id===el.dataset.id);if(!b)return;
+ DR={el,b,x0:e.clientX,y0:e.clientY,on:false,touch:e.pointerType==='touch',col:el.parentElement};
+ if(DR.touch)DR.tm=setTimeout(()=>{if(DR){DR.on=true;el.style.opacity='.8';el.style.zIndex=5;if(navigator.vibrate)navigator.vibrate(15)}},350)});
+document.addEventListener('pointermove',e=>{if(!DR)return;const dx=e.clientX-DR.x0,dy=e.clientY-DR.y0;
+ if(!DR.on){if(DR.touch){if(Math.abs(dx)>8||Math.abs(dy)>8)drEnd();return}if(Math.abs(dy)<6&&Math.abs(dx)<6)return;DR.on=true;DR.el.style.opacity='.8';DR.el.style.zIndex=5}
+ e.preventDefault();const A=AG(DR.b.ag),PX=+DR.col.dataset.px;
+ const el2=document.elementFromPoint(e.clientX,e.clientY),col=el2&&el2.closest?el2.closest('[data-date]'):null;
+ DR.ncol=col||DR.col;
+ let t=DR.b.start+Math.round(dy/PX/A.step)*A.step;t=Math.max(0,t);DR.t=t;DR.date=DR.ncol.dataset.date;
+ DR.el.style.transform='translate('+(DR.ncol.getBoundingClientRect().left-DR.col.getBoundingClientRect().left)+'px,'+((t-DR.b.start)*PX)+'px)';
+ const bb=DR.el.querySelector('b');if(bb)bb.textContent=toT(t)+' '+DR.b.ani},{passive:false});
+document.addEventListener('touchmove',e=>{if(DR&&DR.on&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('pointerup',async()=>{if(!DR)return;const d=DR;drEnd();if(!d.on)return;window.__drag=Date.now();
+ const b=d.b,nd=d.date||b.date,t=d.t==null?b.start:d.t;
+ if(nd===b.date&&t===b.start){rAgenda();return}
+ if(!livres(nd,b.dur,b.ag,b.id).includes(t)){toast('Esta hora não está livre.');rAgenda();return}
+ const A=AG(b.ag),w=writeBatch(db);blocks(b).forEach(o=>w.delete(doc(db,'ocupados',o.id)));
+ const nb={...b,date:nd,start:t};blocks(nb).forEach(o=>w.set(doc(db,'ocupados',o.id),{ag:b.ag,date:nd,start:o.start,dur:A.step,bk:b.id}));
+ w.update(doc(db,'marcacoes',b.id),{date:nd,start:t});
+ try{await w.commit();toast('Marcação movida para '+toT(t))}catch(er){fail(er);rAgenda()}});
+document.addEventListener('pointercancel',()=>{if(DR&&DR.on)rAgenda();drEnd()});
+document.addEventListener('click',e=>{if(window.__drag&&Date.now()-window.__drag<400){e.stopPropagation();e.preventDefault()}},true);
 function agDateSet(v){agDate=v;rAgenda()}function agHoje(){agDate=iso(new Date());rAgenda()}
 function rAgenda(){rAgenda0();if(mv)mvHoras()}
 const avisoDe=b=>{const f=D.fichas[fkOf(b)];return f&&f.avisos?`<br><b style="color:#c0392b">⚠ ${esc(f.avisos)}</b>`:''};
