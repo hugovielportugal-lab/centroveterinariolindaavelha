@@ -177,7 +177,9 @@ const blocks=b=>{const st=AG(b.ag).step,o=[];for(let t=b.start;t<b.start+b.dur;t
 function EX(ag,date){return((D.exc||{})[ag]||{})[date]||((C().excecoes||{})[ag]||{})[date]}
 function EXall(ag){return Object.assign({},(C().excecoes||{})[ag]||{},(D.exc||{})[ag]||{})}
 function janelas(ag,date){const ex=EX(ag,date);if(ex)return ex;if(C().fechados.includes(date))return[];return AG(ag).horario[new Date(date+'T12:00').getDay()]||[]}
-function livres(date,d0,ag,ign){
+function okServ(ag,date,sv){if(!sv)return true;const l=((C().excServ||{})[ag]||{})[date];return !l||l.includes(sv)}
+function livres(date,d0,ag,ign,sv){
+ if(!okServ(ag,date,sv))return[];
  const A=AG(ag),d=ocup(d0,ag);
  const jan=janelas(ag,date);if(!jan.length)return[];
 const oc=D.oc.filter(b=>b.date===date&&b.ag===ag&&b.bk!==ign);const out=[];
@@ -293,7 +295,7 @@ function pickS(id){sel={s:id,ag:svc(id).ag};renderServ();['c3','c4','c5'].forEac
  if(uw){$('oPeso').innerHTML=C().pesos.map(p=>`<button class="opt" onclick="pickP('${p.id}')">${esc(p.nome)}</button>`).join('');if(pre&&pre.p&&C().pesos.some(p=>p.id===pre.p))pickP(pre.p)}else pickP(null)}
 function pickP(id){sel.p=id;sel.d=durOf(sel.s,id);if(id)[...$('oPeso').children].forEach((b,i)=>b.classList.toggle('on',C().pesos[i].id===id));
  const h=Math.floor(sel.d/60),m=sel.d%60;$('durInfo').textContent='Tempo previsto: '+(h?h+' h ':'')+(m?m+' min':'');$('durInfo').style.display=id?'':'none';
- const dias=[];const hoje=new Date();for(let i=0;i<=C().maxDias;i++){const d=new Date(hoje);d.setDate(d.getDate()+i);const s=iso(d);if(livres(s,sel.d,sel.ag).length)dias.push(s)}
+ const dias=[];const hoje=new Date();for(let i=0;i<=C().maxDias;i++){const d=new Date(hoje);d.setDate(d.getDate()+i);const s=iso(d);if(livres(s,sel.d,sel.ag,null,sel.s).length)dias.push(s)}
  $('c3').classList.remove('hid');$('c4').classList.add('hid');$('c5').classList.add('hid');
  $('oDia').innerHTML=dias.length?dias.slice(0,14).map(s=>{const d=new Date(s+'T12:00');return`<button class="opt day" data-d="${s}" onclick="pickD('${s}')">${DIAS[d.getDay()].slice(0,3)}<small>${d.getDate()}/${d.getMonth()+1}</small></button>`}).join(''):'<span class="mut">Sem horários livres de momento. Ligue-nos: 910 730 466.</span>'}
 function pickD(s){sel.date=s;
@@ -301,7 +303,7 @@ function pickD(s){sel.date=s;
   const wd=new Date(s+'T12:00').getDay();n.innerHTML=sel.ag==='clinica'&&![1,3,5].includes(wd)?'<div class="msg" style="background:#fff3dc;border:1px solid #e9c37a;color:#6b4a00;margin:0 0 10px">Neste dia o consultório não tem consultas fixas. Faça o pedido e nós entramos em contacto para confirmar se é possível.</div>':''}
 [...$('oDia').children].forEach(b=>b.classList.toggle('on',b.dataset.d===s));
  $('c4').classList.remove('hid');$('c5').classList.add('hid');
- $('oHora').innerHTML=livres(s,sel.d,sel.ag).map(t=>`<button class="opt" data-t="${t}" onclick="pickH(${t})">${toT(t)}</button>`).join('')}
+ $('oHora').innerHTML=livres(s,sel.d,sel.ag,null,sel.s).map(t=>`<button class="opt" data-t="${t}" onclick="pickH(${t})">${toT(t)}</button>`).join('')}
 function pickH(t){sel.start=t;[...$('oHora').children].forEach(b=>b.classList.toggle('on',+b.dataset.t===t));$('c5').classList.remove('hid');
  try{const m=JSON.parse(localStorage.getItem('cvla_cli')||'{}');if(!$('fNome').value){$('fNome').value=m.n||'';$('fTel').value=m.t||'';$('fAni').value=m.a||''}}catch(e){}
  if(user&&!$('fEm').value)$('fEm').value=user.email;
@@ -313,7 +315,7 @@ async function confirmar(){
  if(f.n.length<2)return err('Escreva o seu nome.');if(f.t.replace(/\D/g,'').length<9)return err('Escreva um telemóvel válido.');if(f.a.length<1)return err('Escreva o nome do animal.');
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.em))return err('Escreva um email válido.');
  if(!$('fRgpd').checked)return err('É preciso aceitar a utilização dos dados para marcar.');
- if(!livres(sel.date,sel.d,sel.ag).includes(sel.start))return err('Esse horário acabou de ser ocupado. Escolha outro.');
+ if(!livres(sel.date,sel.d,sel.ag,null,sel.s).includes(sel.start))return err('Esse horário acabou de ser ocupado. Escolha outro.');
  $('bConf').disabled=true;
  try{
   if(!user){localStorage.setItem('cvla_pend',JSON.stringify({sel,f,ts:Date.now()}));await sendLink(f.em,'cli');
