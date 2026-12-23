@@ -178,7 +178,7 @@ function EX(ag,date){return((D.exc||{})[ag]||{})[date]||((C().excecoes||{})[ag]|
 function EXall(ag){return Object.assign({},(C().excecoes||{})[ag]||{},(D.exc||{})[ag]||{})}
 function janelas(ag,date){const ex=EX(ag,date);if(ex)return ex;if(C().fechados.includes(date))return[];return AG(ag).horario[new Date(date+'T12:00').getDay()]||[]}
 const dLab=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
-function durOpts(sel){const l=[30,60,90,120,150,180,210,240];if(sel&&!l.includes(+sel))l.push(+sel);l.sort((a,b)=>a-b);return l.map(m=>`<option value="${m}" ${m===+sel?'selected':''}>${dLab(m)}</option>`).join('')}
+function durOpts(sel){const l=[30,40,50,60,70,80,90,100,110,120,150,180,210,240];if(sel&&!l.includes(+sel))l.push(+sel);l.sort((a,b)=>a-b);return l.map(m=>`<option value="${m}" ${m===+sel?'selected':''}>${dLab(m)}</option>`).join('')}
 function okServ(ag,date,sv){if(!sv)return true;const l=((C().excServ||{})[ag]||{})[date];return !l||l.includes(sv)}
 function livres(date,d0,ag,ign,sv,h){
  if(!okServ(ag,date,sv))return[];
@@ -436,7 +436,7 @@ function novaMarc(date,t){nv={date,t};const A=AG(agSel);const dt=new Date(date+'
  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick="guardaNova()">Guardar marcação</button><button class="btn sec" onclick="$('dNova').close()">Cancelar</button></div>`;
  $('dNova').showModal();nvR0()}
 function nvDv(){const d=durOf($('nvS').value,$('nvP')?$('nvP').value:null);return $('nvDur')?+$('nvDur').value:d}
-function nvR0(){const d=durOf($('nvS').value,$('nvP')?$('nvP').value:null);if($('nvDur')){const m=Math.max(30,Math.ceil(d/30)*30);if(![...$('nvDur').options].some(o=>+o.value===m))$('nvDur').insertAdjacentHTML('beforeend','<option value="'+m+'">'+dLab(m)+'</option>');$('nvDur').value=String(m)}nvInfo()}
+function nvR0(){const d=durOf($('nvS').value,$('nvP')?$('nvP').value:null);if($('nvDur')){const m=Math.max(30,Math.ceil(d/10)*10);if(![...$('nvDur').options].some(o=>+o.value===m))$('nvDur').insertAdjacentHTML('beforeend','<option value="'+m+'">'+dLab(m)+'</option>');$('nvDur').value=String(m)}nvInfo()}
 function nvBusca(q){q=q.trim().toLowerCase();const R=$('nvR');if(q.length<2){R.innerHTML='';return}
  const l=Object.entries(D.fichas).filter(([k,f])=>(f.ani+' '+f.nome+' '+f.tel).toLowerCase().includes(q)).slice(0,6);
  R.innerHTML=l.map(([k,f])=>`<div class="bk" style="padding:8px"><div><b>${esc(f.ani)}</b><div class="mut">${esc(f.nome)} · ${esc(f.tel)}</div></div><button class="btn sec sm" data-k="${esc(k)}" onclick="nvEsc(this.dataset.k)">Escolher</button></div>`).join('')||'<div class="mut">Não encontrado. Preencha os dados abaixo para criar um cliente novo.</div>'}
@@ -540,7 +540,7 @@ function msCardHtml(){const b=ms&&D.bk.find(x=>x.id===ms);if(!b)return'';const A
 function msHoras(){const b=ms&&D.bk.find(x=>x.id===ms);const E=$('msH');if(!b||!E||!$('msS'))return;const A=AG(b.ag);const sv=$('msS').value,p=A.usaPeso&&$('msP')?$('msP').value:null,d=$('msDur')?+$('msDur').value:durOf(sv,p),date=$('msD').value;
  const cur=E.value?+E.value:(date===b.date?b.start:null);const l=livres(date,d,b.ag,b.id);if(date===b.date&&!l.includes(b.start))l.push(b.start);l.sort((x,y)=>x-y);
  E.innerHTML=l.length?l.map(t=>`<option value="${t}" ${t===cur?'selected':''}>${toT(t)}</option>`).join(''):'<option value="">Sem horas livres</option>'}
-function msR0(){const b=ms&&D.bk.find(x=>x.id===ms);if(!b)return;const A=AG(b.ag);if($('msDur')){const d=durOf($('msS').value,A.usaPeso&&$('msP')?$('msP').value:null),m=Math.max(30,Math.ceil(d/30)*30);if(![...$('msDur').options].some(o=>+o.value===m))$('msDur').insertAdjacentHTML('beforeend','<option value="'+m+'">'+dLab(m)+'</option>');$('msDur').value=String(m)}msHoras()}
+function msR0(){const b=ms&&D.bk.find(x=>x.id===ms);if(!b)return;const A=AG(b.ag);if($('msDur')){const d=durOf($('msS').value,A.usaPeso&&$('msP')?$('msP').value:null),m=Math.max(30,Math.ceil(d/10)*10);if(![...$('msDur').options].some(o=>+o.value===m))$('msDur').insertAdjacentHTML('beforeend','<option value="'+m+'">'+dLab(m)+'</option>');$('msDur').value=String(m)}msHoras()}
 function abreM(id,date){ms=id;mv=null;agDate=date;rAgenda();const e=$('msCard');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})}
 function mudaServ(id){const b=D.bk.find(x=>x.id===id);abreM(id,b?b.date:agDate)}
 function msClose(){ms=null;rAgenda()}
