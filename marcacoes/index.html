@@ -441,9 +441,13 @@ function kgTier(kg){const L=C().pesos;const n=+kg;if(!n||!L.length)return null;r
 function nvKgSet(){const t=kgTier(kgNum($('nvKg').value));if(t&&$('nvP')){$('nvP').value=t;nvR0()}}
 function msKgSet(){const t=kgTier(kgNum($('msKg').value));if(t&&$('msP')){$('msP').value=t;msR0()}}
 function nvR0(){const d=durOf($('nvS').value,$('nvP')?$('nvP').value:null);if($('nvDur')){const m=Math.max(30,Math.ceil(d/10)*10);if(![...$('nvDur').options].some(o=>+o.value===m))$('nvDur').insertAdjacentHTML('beforeend','<option value="'+m+'">'+dLab(m)+'</option>');$('nvDur').value=String(m)}nvInfo()}
-function nvBusca(q){q=q.trim().toLowerCase();const R=$('nvR');if(q.length<2){R.innerHTML='';return}
- const l=Object.entries(D.fichas).filter(([k,f])=>(f.ani+' '+f.nome+' '+f.tel).toLowerCase().includes(q)).slice(0,6);
- R.innerHTML=l.map(([k,f])=>`<div class="bk" style="padding:8px"><div><b>${esc(f.ani)}</b><div class="mut">${esc(f.nome)} · ${esc(f.tel)}</div></div><button class="btn sec sm" data-k="${esc(k)}" onclick="nvEsc(this.dataset.k)">Escolher</button></div>`).join('')||'<div class="mut">Não encontrado. Preencha os dados abaixo para criar um cliente novo.</div>'}
+function nvBusca(q){q=nz(q).trim();const R=$('nvR');if(q.length<2){R.innerHTML='';return}
+ const qd=q.replace(/\D/g,'');const dg=t=>String(t||'').replace(/\D/g,'');
+ const hit=Object.values(D.fichas).filter(f=>nz(f.ani+' '+f.nome).includes(q)||(qd.length>=3&&dg(f.tel).includes(qd)));
+ const tels=[...new Set(hit.map(f=>dg(f.tel)))].slice(0,5);
+ R.innerHTML=tels.map(t=>{const fs=Object.entries(D.fichas).filter(([k,f])=>dg(f.tel)===t).sort((a,b)=>String(a[1].ani).localeCompare(String(b[1].ani)));const f0=fs[0][1];
+  return`<div class="bk" style="padding:8px;display:block"><div><b>${esc(f0.nome)}</b> <span class="mut">· ${esc(f0.tel)}</span></div><div class="mut" style="margin:4px 0">Qual animal?</div><div style="display:flex;gap:6px;flex-wrap:wrap">${fs.map(([k,f])=>`<button class="btn sec sm" data-k="${esc(k)}" onclick="nvEsc(this.dataset.k)">${esc(f.ani)}</button>`).join('')}<button class="btn sm" data-k="${esc(fs[0][0])}" onclick="nvNovoAni(this.dataset.k)">+ Outro animal</button></div></div>`}).join('')||'<div class="mut">Não encontrado. Preencha os dados abaixo para criar um cliente novo.</div>'}
+function nvNovoAni(k){const f=D.fichas[k];if(!f)return;$('nvN').value=f.nome||'';$('nvTel').value=f.tel||'';$('nvEm').value=f.email||'';$('nvA').value='';$('nvIda').value='';if($('nvKg'))$('nvKg').value='';$('nvR').innerHTML='<div class="msg ok" style="margin:6px 0">Novo animal de '+esc(f.nome)+'. Escreva o nome do animal abaixo.</div>';$('nvA').focus()}
 function nvEsc(k){const f=D.fichas[k];if(!f)return;$('nvN').value=f.nome||'';$('nvTel').value=f.tel||'';$('nvA').value=f.ani||'';$('nvIda').value=f.idade||'';$('nvEm').value=f.email||'';if(f.esp)$('nvE').value=f.esp;if($('nvKg'))$('nvKg').value=f.kg||'';if($('nvP')&&f.peso)$('nvP').value=f.peso;$('nvR').innerHTML='<div class="msg ok" style="margin:6px 0">Cliente escolhido: '+esc(f.ani)+'</div>';nvR0()}
 function nvInfo(){if(!nv)return;const d=nvDv(),D0=$('nvD')?$('nvD').value:nv.date;if(!D0){$('nvI').textContent='Escolha o dia.';return}
  const l=livres(D0,d,agSel),E=$('nvH');const cur=D0===nv.date?nv.t:null;
@@ -633,6 +637,10 @@ function saveF(k){const f=D.fichas[k];if(!f||!isStaff)return;setDoc(doc(db,'fich
 function upsert(nome,tel,ani,p,idade,esp,kg){const k=fk(tel,ani);const f=D.fichas[k]||(D.fichas[k]={k,ani,nome,tel,peso:p||'',idade:'',esp:'',avisos:'',email:'',notas:[]});f.nome=nome;f.tel=tel;if(p)f.peso=p;if(idade)f.idade=idade;if(esp)f.esp=esp;if(kg)f.kg=kg;saveF(k);return k}
 function ensureF(){if(!isStaff||!fReady)return;D.bk.forEach(b=>{const k=fkOf(b);if(!D.fichas[k]){D.fichas[k]={k,ani:b.ani||'',nome:b.nome||'',tel:b.tel||'',peso:b.p||'',idade:b.idade||'',esp:b.esp||'',avisos:'',email:b.email||'',notas:[]};saveF(k)}})}
 
+
+function novoAnimal(k){const f=D.fichas[k],M=$('fiM');if(!f)return;const a=$('fiNA').value.trim().slice(0,60);if(!a){M.innerHTML='<div class="msg err">Escreva o nome do novo animal.</div>';return}
+ const k2=fk(f.tel,a);if(D.fichas[k2]){M.innerHTML='<div class="msg err">Este cliente já tem um animal com esse nome.</div>';return}
+ upsert(f.nome,f.tel,a,'','','');const f2=D.fichas[k2];if(f2){f2.email=f.email||'';saveF(k2)}abrirFicha(k2)}
 async function mudaIdent(k){const f=D.fichas[k],M=$('fiM');if(!f)return;const ani=$('fiA').value.trim().slice(0,60),tel=$('fiT').value.trim().slice(0,30);
  if(!ani||tel.replace(/\D/g,'').length<9){M.innerHTML='<div class="msg err">Escreva o nome do animal e um telemóvel com 9 números.</div>';return}
  const k2=fk(tel,ani);if(k2!==k&&D.fichas[k2]){M.innerHTML='<div class="msg err">Já existe uma ficha com este telemóvel e este nome de animal.</div>';return}
@@ -685,6 +693,7 @@ function criarFicha(){const n=$('nN').value.trim(),t=$('nTel').value.trim(),a=$(
  const k=upsert(n,t,a,$('nP').value,$('nI').value.trim());abrirFicha(k)}
 function abrirFicha(k){tab('Fichas');const f=D.fichas[k];if(!f){toast('A ficha ainda está a ser criada. Tente de novo daqui a um segundo.');return}const vis=D.bk.filter(b=>fkOf(b)===k).sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.start-a.start);
  $('fOne').innerHTML=`<div class="card" id="fCard"><div class="row" style="align-items:end"><div><label>Nome do animal</label><input id="fiA" style="font-size:20px;font-weight:700" value="${esc(f.ani)}"></div><div><label>Telemóvel</label><input id="fiT" value="${esc(f.tel)}"></div><div style="flex:0 0 auto"><button class="btn sm" onclick="mudaIdent('${k}')">Guardar nome e telemóvel</button></div></div><div id="fiM"></div><h3 style="margin:12px 0 0">Cliente</h3>
+ ${(()=>{const dg=t=>String(t||'').replace(/\D/g,'');const o=Object.entries(D.fichas).filter(([k2,f2])=>k2!==k&&dg(f2.tel)===dg(f.tel));return`<div class="small" style="margin-top:6px"><b>Animais deste cliente:</b> ${o.map(([k2,f2])=>`<button class="btn sec sm" onclick="abrirFicha('${k2}')">${esc(f2.ani)}</button>`).join(' ')||'só este'} <span style="white-space:nowrap"><input id="fiNA" placeholder="Nome do novo animal" style="max-width:190px;display:inline-block"> <button class="btn sm" onclick="novoAnimal('${k}')">+ Adicionar animal</button></span></div>`})()}
  <div class="row"><div><label>Nome e apelido</label><input value="${esc(f.nome)}" onchange="setF('${k}','nome',this.value)"></div></div>
  <label>Email</label><input type="email" value="${esc(f.email||'')}" placeholder="Para o cliente ver as notas na app" onchange="setFichaEmail('${k}',this.value)">
  <h3 style="margin:18px 0 0">Animal</h3>
@@ -716,7 +725,7 @@ function addNota(k){const f=D.fichas[k];const t=$('nT').value.trim();if(!t||!f)r
  if(dono&&!f.email)toast('Nota guardada, mas sem email do dono na ficha o cliente ainda não a vê.');abrirFicha(k)}
 function delNota(k,i){const f=D.fichas[k];if(!f||!confirm('Apagar esta nota?'))return;const n=f.notas.splice(i,1)[0];saveF(k);if(n&&n.id&&n.dono)deleteDoc(doc(db,'notasdono',n.id)).catch(()=>{});abrirFicha(k)}
 
-Object.assign(window,{$,mudaIdent,fToggle,fMaisVer,kgNum,nvKgSet,msKgSet,nvR0,msR0,nvPick,irBanho,abreM,msHoras,mudaServ,msOk,msClose,addE,rmE,verInst,setInt,rapido,marcaProx,delAviso,limpaAvisos,enviaLemb,lembFeito,renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
+Object.assign(window,{$,novoAnimal,nvNovoAni,mudaIdent,fToggle,fMaisVer,kgNum,nvKgSet,msKgSet,nvR0,msR0,nvPick,irBanho,abreM,msHoras,mudaServ,msOk,msClose,addE,rmE,verInst,setInt,rapido,marcaProx,delAviso,limpaAvisos,enviaLemb,lembFeito,renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
 renderServ();view(curView);renderHome();
 </script>
 </body>
