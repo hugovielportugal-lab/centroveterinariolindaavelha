@@ -20,6 +20,7 @@ header button:hover{background:#ffffff1f}
 .demo{background:#fff3cd;color:#6b5200;text-align:center;font-size:12px;padding:6px 10px}
 main{max-width:720px;margin:0 auto;padding:28px 18px 48px}
 h2{font-size:clamp(1.5rem,5vw,2rem);line-height:1.2;font-weight:800;color:var(--navy);margin:6px 0 18px}h3{font-size:1rem;font-weight:700;color:var(--navy);margin:20px 0 10px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}.tabbar button{flex:1;background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px inherit;font-family:inherit;cursor:pointer;padding:4px 2px}.tabbar button.on{color:var(--teal)}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:16px}
 .step{font-size:12px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
 .opts{display:flex;flex-wrap:wrap;gap:10px}
@@ -374,22 +375,42 @@ function refresh(){
 function histCli(nt){const h=nt.filter(n=>n.tipo);if(!h.length)return'';const hoje=iso(new Date());const px=h.filter(n=>n.prox&&n.prox>=hoje).sort((a,b)=>a.prox.localeCompare(b.prox));
  const resumo=['Vacina','Desparasit'].map(pf=>{const L=h.filter(n=>(n.tipo||'').startsWith(pf)).sort((a,b)=>b.date.localeCompare(a.date));if(!L.length)return'';const u=L[0],nx=L.map(n=>n.prox).filter(Boolean).sort().pop();const st=nx?(nx<hoje?'<b style="color:#b45309">já passou</b>':'em dia'):'';return`<div class="bk" style="margin-top:6px"><div><b>${pf==='Vacina'?'Vacinação':'Desparasitação'}</b><div>Última: ${fmt(u.date)}${u.txt?' · '+esc(u.txt):''}</div>${nx?`<div>Próxima: <b>${fmt(nx)}</b> · ${st}</div>`:''}</div></div>`}).join('');
  return(resumo?`<div class="step" style="margin-top:12px">Vacinas e desparasitação</div>${resumo}`:'')+(px.length?px.map(n=>`<div class="msg ok" style="margin-top:10px"><b>Próxima data: ${fmt(n.prox)}</b><br>${esc(n.tipo)}${n.txt?' · '+esc(n.txt):''}</div>`).join(''):'')+`<div class="step" style="margin-top:12px">Histórico de saúde</div>`+h.map(n=>`<div class="bk" style="margin-top:6px"><div><b>${fmt(n.date)}</b> · ${esc(n.tipo)}<div>${esc(n.txt)}</div>${n.prox?`<div class="small">Próxima: ${fmt(n.prox)}</div>`:''}</div></div>`).join('')}
+let AT='tl';
+function atSet(t){AT=t;refresh();window.scrollTo(0,0)}
+const AT_T=[['tl','Linha do tempo','<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>'],
+ ['pets','Animais','<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="6.5" cy="10" rx="1.8" ry="2.4"/><ellipse cx="10.5" cy="6" rx="1.8" ry="2.4"/><ellipse cx="15.5" cy="6" rx="1.8" ry="2.4"/><ellipse cx="19" cy="10.5" rx="1.8" ry="2.4"/><path d="M8 17.5c0-3 2.2-5 4.2-5s4.3 2 4.3 5c0 2-1.7 2.8-4.3 2.8S8 19.500 8 17.500z"/></svg>'],
+ ['cl','Consultório','<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.500A1.500 1.500 0 0 1 10.500 4h3A1.500 1.500 0 0 1 15 5.500V7M12 10.500v6M9 13.500h6"/></svg>'],
+ ['eu','Área pessoal','<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.500 18c1.200-2.400 3.200-3.500 5.500-3.500s4.300 1.100 5.500 3.500"/></svg>']];
 function renderArea(){
  const hoje=iso(new Date());const an={};
  D.bk.filter(b=>b.email===user.email).forEach(b=>{const k=fkOf(b);(an[k]=an[k]||{k,ani:b.ani,nome:b.nome,tel:b.tel,idade:b.idade,esp:b.esp,p:b.p,bk:[],nd:[]}).bk.push(b)});
  D.nd.filter(n=>!n.email||n.email===user.email).forEach(n=>{const k=n.fk;if(!okK(String(k||'')))return;(an[k]=an[k]||{k,ani:n.ani,nome:'',tel:'',bk:[],nd:[]}).nd.push(n)});
- const L=Object.values(an);
- $('aPanel').innerHTML=`<h2>Olá${L[0]&&L[0].nome?', '+esc(String(L[0].nome).split(' ')[0]):''}</h2><div class="small" style="margin:-8px 0 12px">Sessão iniciada como ${esc(user.email)}</div>`+((L.length||(D.ma||[]).length)?tlCard(L):'')+(L.length?L.map(f=>{
-  const nt=f.nd.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-  const prox=f.bk.filter(b=>b.date>=hoje).sort((a,b)=>a.date.localeCompare(b.date));
+ const L=Object.values(an);const nome=L[0]&&L[0].nome?String(L[0].nome).split(' ')[0]:'';
+ const nMa=(D.ma||[]).length;
+ const bkTxt=(f,b)=>`<div class="msg ok">${esc(f.ani)} · ${b.st==='pedido'?'Pedido a aguardar confirmação':'Marcação'}: ${fmt(b.date)} às ${toT(b.start)} · ${esc(nomeS(b.s))}</div>${b.cf==='pedida'&&b.st!=='pedido'?`<div class="msg ok" style="background:#fff3dc;border-color:#e9c37a"><b>Pode confirmar que vai?</b><br><button class="btn sm" style="margin-top:6px" onclick="confirmaCf('${b.id}')">Confirmo que vamos</button></div>`:b.cf==='ok'?'<div class="small">✔ Confirmada por si. Obrigado!</div>':''}${btnAlt(b)}`;
+ const fut=[];L.forEach(f=>f.bk.filter(b=>b.date>=hoje).forEach(b=>fut.push([f,b])));fut.sort((x,y)=>x[1].date.localeCompare(y[1].date)||x[1].start-y[1].start);
+ let h='';
+ if(AT==='tl'){
+  const pd=fut.filter(x=>x[1].cf==='pedida'&&x[1].st!=='pedido');
+  h=pd.map(x=>`<div class="card">${bkTxt(x[0],x[1])}</div>`).join('')+((L.length||nMa)?tlCard(L):`<div class="card"><h3 style="margin-top:0">Bem-vindo${nome?', '+esc(nome):''}!</h3><div class="mut">Ainda não tem nada registado. Em «Animais» pode adicionar o seu animal e as vacinas. Para marcar uma consulta ou um banho, use «Consultório».</div><button class="btn" style="margin-top:12px" onclick="atSet('pets')">Adicionar um animal</button></div>`)}
+ else if(AT==='pets'){
+  h=L.map(f=>{const nt=f.nd.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   return`<div class="card"><h3 style="margin-top:0">${esc(f.ani)}${f.idade?' · '+esc(f.idade):''}</h3>
-  ${prox.map(b=>`<div class="msg ok">${b.st==='pedido'?'Pedido a aguardar confirmação':'Próxima marcação'}: ${fmt(b.date)} às ${toT(b.start)} · ${esc(nomeS(b.s))}</div>${b.cf==='pedida'&&b.st!=='pedido'?`<div class="msg ok" style="background:#fff3dc;border-color:#e9c37a"><b>Pode confirmar que vai?</b><br><button class="btn sm" style="margin-top:6px" onclick="confirmaCf('${b.id}')">Confirmo que vamos</button></div>`:b.cf==='ok'?'<div class="small">✔ Confirmada por si. Obrigado!</div>':''}${btnAlt(b)}`).join('')}
   ${C().agendas.map(a=>{const ult=f.bk.filter(b=>b.ag===a.id&&b.st!=='pedido'&&b.date<=hoje).sort((x,y)=>y.date.localeCompare(x.date))[0];
    return`<div class="step" style="margin-top:12px">${a.id==='banho'?'Último banho / tosquia':'Última visita ao consultório'}</div>`+(ult?`<div><b>${fmt(ult.date)}</b> · ${esc(nomeS(ult.s))}</div>`:'<div class="mut">Ainda sem visitas.</div>')+(a.id==='clinica'?histCli(nt):'')+(a.id==='banho'?nt.filter(n=>!n.tipo).map(n=>`<div class="bk" style="margin-top:6px"><div><b>${fmt(n.date)}</b><div>${esc(n.txt)}</div></div></div>`).join(''):'')}).join('')}
   ${maDoAnimal(f.ani).map(m=>`<div class="step" style="margin-top:12px">Os seus registos</div>${maBody(m)}`).join('')}
-  <button class="btn" style="margin-top:8px" onclick="marcarDaArea('${f.k}')">Nova marcação</button></div>`}).join(''):'<div class="card">Ainda não tem marcações no consultório. Para marcar uma consulta ou um banho, volte à página inicial. Pode também registar os seus animais aqui em baixo.</div>')
-  +maCard(new Set(L.map(f=>maNorm(f.ani))))+appCard()+'<button class="btn sec sm" onclick="sair()">Sair</button>'}
-
+  <button class="btn" style="margin-top:12px" onclick="marcarDaArea('${f.k}')">Nova marcação</button></div>`}).join('')+maCard(new Set(L.map(f=>maNorm(f.ani))))}
+ else if(AT==='cl'){
+  h=`<div class="card"><h3 style="margin-top:0">As suas marcações</h3>${fut.length?fut.map(x=>bkTxt(x[0],x[1])).join(''):'<div class="mut">Sem marcações futuras.</div>'}<button class="btn" style="margin-top:12px" onclick="view('cli');window.scrollTo(0,0)">Marcar consulta ou banho</button></div>
+  <div class="card"><h3 style="margin-top:0">Centro Veterinário Linda-a-Velha</h3><div class="mut">Av. 25 de Abril de 1974, N14A<br>2795-226 Linda-a-Velha</div><a class="btn sec sm" style="display:inline-block;margin-top:10px;text-decoration:none" href="tel:+351910730466">Ligar ao consultório</a></div>`}
+ else{
+  const f0=L[0]||{};h=`<div class="card"><h3 style="margin-top:0">Os meus dados</h3>
+  <div class="small">Nome</div><div style="margin-bottom:8px"><b>${f0.nome?esc(f0.nome):'—'}</b></div>
+  <div class="small">Telemóvel</div><div style="margin-bottom:8px"><b>${f0.tel?esc(f0.tel):'—'}</b></div>
+  <div class="small">Email</div><div style="margin-bottom:8px"><b>${esc(user.email)}</b></div>
+  ${f0.nome?'<div class="small">O nome e o telemóvel são os que temos no consultório. Para os alterar, fale connosco.</div>':''}</div>
+  <div class="card"><h3 style="margin-top:0">Segurança</h3><div class="mut">Defina ou altere a palavra-passe para entrar sem precisar de receber um email.</div><button class="btn sm" style="margin-top:10px" onclick="abrirPw()">Definir / alterar palavra-passe</button></div>`+appCard()+`<button class="btn sec" style="margin-top:4px" onclick="sair()">Sair</button>`}
+ $('aPanel').innerHTML=`<h2>Olá${nome?', '+esc(nome):''}</h2><div style="padding-bottom:84px">${h}</div><nav class="tabbar">${AT_T.map(t=>`<button class="${AT===t[0]?'on':''}" onclick="atSet('${t[0]}')">${t[2]}<span>${t[1]}</span></button>`).join('')}</nav>`}
 
 /* ---------- TIMELINE (Feitos / Em atraso / Próximos) ---------- */
 let TLT='p';
@@ -421,7 +442,7 @@ function maBody(a){const hoje=iso(new Date());const rg=(a.regs||[]).slice().sort
 function maDoAnimal(nome){const n=maNorm(nome);return(D.ma||[]).filter(m=>maNorm(m.ani)===n)}
 function maCard(nomesFicha){const L=(D.ma||[]).slice().sort((a,b)=>(a.created||0)-(b.created||0));
  const L2=L.filter(a=>!nomesFicha.has(maNorm(a.ani)));
- const one=a=>`<div class="card" style="margin:10px 0 0;background:#f7f9fb"><h3 style="margin:0">${esc(a.ani)}${a.esp?' · '+esc(a.esp):''}${a.raca?' · '+esc(a.raca):''}</h3><div class="small">${a.nasc?'Nascimento: '+fmt(a.nasc)+' ':''}${a.kg?'· '+esc(a.kg)+' kg':''}</div>${maBody(a)}<button class="btn sec sm" style="margin-top:10px" onclick="maDel('${a.id}')">Remover este animal</button></div>`;
+ const one=a=>`<div class="card" style="margin:10px 0 0;background:#f7f9fb"><h3 style="margin:0">${esc(a.ani)}${a.esp?' · '+esc(a.esp):''}${a.raca?' · '+esc(a.raca):''}</h3><div class="small">${a.nasc?'Nascimento: '+fmt(a.nasc)+' ':''}${a.kg?'· '+esc(a.kg)+' kg':''}</div>${maBody(a)}<details style="margin-top:10px"><summary><b>Editar dados do animal</b></summary><div class="row" style="margin-top:8px"><input id="eN_${a.id}" value="${esc(a.ani)}" maxlength="60"><select id="eE_${a.id}">${['Cão','Gato','Outro'].map(o=>`<option${o===a.esp?' selected':''}>${o}</option>`).join('')}</select></div><div class="row" style="margin-top:6px"><input id="eR_${a.id}" value="${esc(a.raca||'')}" placeholder="Raça" maxlength="60"><input id="eK_${a.id}" value="${esc(a.kg||'')}" placeholder="Peso em kg" inputmode="decimal" maxlength="6"></div><div class="row" style="margin-top:6px"><div style="flex:1 1 100%"><label class="small">Data de nascimento</label><input type="date" id="eS_${a.id}" value="${esc(a.nasc||'')}"></div></div><div id="eM_${a.id}"></div><button class="btn sm" style="margin-top:8px" onclick="maUpd('${a.id}')">Guardar alterações</button></details><button class="btn sec sm" style="margin-top:10px" onclick="maDel('${a.id}')">Remover este animal</button></div>`;
  return`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Os meus animais</h3><div class="small" style="margin-bottom:6px">Registe os seus animais, as vacinas e as desparasitações e veja aqui as próximas datas. Estes dados são só seus.</div>
  ${L2.map(one).join('')}
  <details style="margin-top:12px"${L.length?'':' open'}><summary><b>Adicionar um animal</b></summary>
@@ -434,6 +455,10 @@ async function maAdd(){const M=$('maM');const n=($('maN').value||'').trim().slic
  if((D.ma||[]).length>=15){M.innerHTML='<div class="msg err">Chegou ao limite de animais.</div>';return}
  const nasc=$('maNs').value||'';if(nasc&&(nasc>iso(new Date())||nasc<'1990-01-01')){M.innerHTML='<div class="msg err">Verifique a data de nascimento.</div>';return}
  try{await setDoc(doc(db,'meusAnimais',newId()),{email:user.email,ani:n,esp:$('maE').value,raca:($('maR').value||'').trim().slice(0,60),nasc,kg:String($('maK').value||'').replace(',','.').replace(/[^0-9.]/g,'').slice(0,6),regs:[],created:Date.now()});toast('Animal guardado.')}catch(e){fail(e)}}
+async function maUpd(id){const M=$('eM_'+id);const n=($('eN_'+id).value||'').trim().slice(0,60);
+ if(!n){M.innerHTML='<div class="msg err">Escreva o nome do animal.</div>';return}
+ const nasc=$('eS_'+id).value||'';if(nasc&&(nasc>iso(new Date())||nasc<'1990-01-01')){M.innerHTML='<div class="msg err">Verifique a data de nascimento.</div>';return}
+ try{await updateDoc(doc(db,'meusAnimais',id),{ani:n,esp:$('eE_'+id).value,raca:($('eR_'+id).value||'').trim().slice(0,60),nasc,kg:String($('eK_'+id).value||'').replace(',','.').replace(/[^0-9.]/g,'').slice(0,6)});toast('Alterações guardadas.')}catch(e){fail(e)}}
 async function maReg(id){const a=(D.ma||[]).find(x=>x.id===id);if(!a)return;const M=$('maRM_'+id);
  const date=$('maD_'+id).value,prox=$('maP_'+id).value||'',tipo=$('maT_'+id).value;
  if(!date||date>iso(new Date())){M.innerHTML='<div class="msg err">Indique a data em que foi feito (não pode ser no futuro).</div>';return}
@@ -784,7 +809,7 @@ function addNota(k){const f=D.fichas[k];const t=$('nT').value.trim();if(!t||!f)r
  if(dono&&!f.email)toast('Nota guardada, mas sem email do dono na ficha o cliente ainda não a vê.');abrirFicha(k)}
 function delNota(k,i){const f=D.fichas[k];if(!f||!confirm('Apagar esta nota?'))return;const n=f.notas.splice(i,1)[0];saveF(k);if(n&&n.id&&n.dono)deleteDoc(doc(db,'notasdono',n.id)).catch(()=>{});abrirFicha(k)}
 
-Object.assign(window,{tlSet,maAdd,maReg,maDel,maDelReg,$,novoAnimal,nvNovoAni,mudaIdent,fToggle,fMaisVer,kgNum,nvKgSet,msKgSet,nvR0,msR0,nvPick,irBanho,abreM,msHoras,mudaServ,msOk,msClose,addE,rmE,verInst,setInt,rapido,marcaProx,delAviso,limpaAvisos,enviaLemb,lembFeito,renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
+Object.assign(window,{atSet,maUpd,tlSet,maAdd,maReg,maDel,maDelReg,$,novoAnimal,nvNovoAni,mudaIdent,fToggle,fMaisVer,kgNum,nvKgSet,msKgSet,nvR0,msR0,nvPick,irBanho,abreM,msHoras,mudaServ,msOk,msClose,addE,rmE,verInst,setInt,rapido,marcaProx,delAviso,limpaAvisos,enviaLemb,lembFeito,renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
 renderServ();view(curView);renderHome();
 </script>
 </body>
