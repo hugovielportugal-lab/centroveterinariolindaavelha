@@ -20,7 +20,7 @@ header button:hover{background:#ffffff1f}
 .demo{background:#fff3cd;color:#6b5200;text-align:center;font-size:12px;padding:6px 10px}
 main{max-width:720px;margin:0 auto;padding:28px 18px 48px}
 h2{font-size:clamp(1.5rem,5vw,2rem);line-height:1.2;font-weight:800;color:var(--navy);margin:6px 0 18px}h3{font-size:1rem;font-weight:700;color:var(--navy);margin:20px 0 10px}
-.tabbar{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:100vw;z-index:30;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}.tabbar button{flex:1 1 0;min-width:0;background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;padding:4px 1px;white-space:nowrap}.tabbar button span{overflow:hidden;text-overflow:ellipsis;max-width:100%}.tabbar button.on{color:var(--teal)}
+.av{position:relative;display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:26px;cursor:pointer;overflow:hidden;flex:0 0 auto;border:3px solid #fff;box-shadow:0 1px 8px rgba(0,40,69,.25)}.av img{width:100%;height:100%;object-fit:cover}.av b{position:absolute;right:0;bottom:0;background:#fff;color:var(--teal);border-radius:50%;width:22px;height:22px;font-size:13px;display:flex;align-items:center;justify-content:center}.tabbar{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:100vw;z-index:30;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}.tabbar button{flex:1 1 0;min-width:0;background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;padding:4px 1px;white-space:nowrap}.tabbar button span{overflow:hidden;text-overflow:ellipsis;max-width:100%}.tabbar button.on{color:var(--teal)}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:16px}
 .step{font-size:12px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
 .opts{display:flex;flex-wrap:wrap;gap:10px}
@@ -148,7 +148,7 @@ const DEF={cancelHoras:24,antecedenciaDias:1,maxDias:30,fechados:[],
 const $=id=>document.getElementById(id);
 let user=null,isStaff=false,role='',authReady=false,cfgReady=false,ocReady=false,fReady=false,cfgMissing=false;
 let curView=location.hash==='#gestao'?'adm':'cli',agSel='banho',curTab='Agenda',mv=null,ms=null,sel={};
-let D={cfg:structuredClone(DEF),oc:[],bk:[],fichas:{},not:[],nd:[],ma:[],pf:{},dc:{},exc:{}};
+let D={cfg:structuredClone(DEF),oc:[],bk:[],fichas:{},not:[],nd:[],ma:[],maAll:[],pf:{},dc:{},exc:{}};
 let unsubs=[];const stop=()=>{unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]};
 let readyRes;const ready=new Promise(r=>readyRes=r);
 const chkReady=()=>{if(cfgReady&&ocReady)readyRes()};
@@ -234,7 +234,7 @@ if(isSignInWithEmailLink(auth,location.href)){
  history.replaceState(null,'',location.pathname)}
 
 onAuthStateChanged(auth,async u=>{
- stop();user=u;isStaff=false;role='';D.eq=[];D.bk=[];D.fichas={};D.not=[];D.nd=[];D.ma=[];D.pf={};D.dc={};fReady=false;
+ stop();user=u;isStaff=false;role='';D.eq=[];D.bk=[];D.fichas={};D.not=[];D.nd=[];D.ma=[];D.pf={};D.dc={};D.maAll=[];fReady=false;
  if(u){for(const [k,r] of [['a','admin'],['x','total'],['b','banho']]){try{await getDoc(doc(db,'staffping',k));role=r;break}catch(e){}}isStaff=!!role;if(isStaff&&curView==='cli'&&!stayCli)curView='adm';
   if(isStaff)startStaff();else startClient()}
  authReady=true;hdr();view(curView);renderPromo();resumePending();if(u&&localStorage.getItem('cvla_pwask')==='1'){localStorage.removeItem('cvla_pwask');abrirPw()}});
@@ -251,6 +251,7 @@ function startStaff(){
   unsubs.push(onSnapshot(query(collection(db,'avisos'),where('ag','==','banho')),s=>{D.not=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.t-b.t);refresh()},fail));unsubs.push(onSnapshot(collection(db,'fichas'),s=>{const m={};s.docs.forEach(d=>{const f=d.data();if(f&&f.k&&okK(f.k)){f.notas=Array.isArray(f.notas)?f.notas:[];m[f.k]=f}});D.fichas=m;fReady=true;ensureF();refresh()},fail));return}
  if(role==='admin')unsubs.push(onSnapshot(collection(db,'equipa'),s=>{D.eq=s.docs.map(d=>({e:d.id,role:(d.data()||{}).role})).sort((a,b)=>a.e.localeCompare(b.e));if(curTab==='Def'&&curView==='adm')rDef()},fail));
  unsubs.push(onSnapshot(collection(db,'marcacoes'),s=>{D.bk=s.docs.map(d=>({...d.data(),id:d.id})).filter(okId);ensureF();refresh()},fail));
+ unsubs.push(onSnapshot(collection(db,'meusAnimais'),s=>{D.maAll=s.docs.map(d=>({...d.data(),id:d.id}));if(curView==='adm'&&curTab==='Fichas'&&!$('fCard'))rFichas()},e=>console.error(e)));
  unsubs.push(onSnapshot(collection(db,'fichas'),s=>{const m={};s.docs.forEach(d=>{const f=d.data();if(f&&f.k&&okK(f.k)){f.notas=Array.isArray(f.notas)?f.notas:[];m[f.k]=f}});D.fichas=m;fReady=true;ensureF();refresh()},fail));
  unsubs.push(onSnapshot(collection(db,'avisos'),s=>{D.not=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.t-b.t);refresh()},fail));
  if(cfgMissing)saveCfg()}
@@ -409,7 +410,7 @@ function renderArea(){
   h=pd.map(x=>`<div class="card">${bkTxt(x[0],x[1])}</div>`).join('')+((L.length||nMa)?tlCard(L):`<div class="card"><h3 style="margin-top:0">Bem-vindo${nome?', '+esc(nome):''}!</h3><div class="mut">Ainda não tem nada registado. Em «Animais» pode adicionar o seu animal e as vacinas. Para marcar uma consulta ou um banho, use «Consultório».</div><button class="btn" style="margin-top:12px" onclick="atSet('pets')">Adicionar um animal</button></div>`)}
  else if(AT==='pets'){
   h=L.map(f=>{const nt=f.nd.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-  return`<div class="card"><h3 style="margin-top:0">${esc(f.ani)}${f.idade?' · '+esc(f.idade):''}</h3>
+  return`<div class="card"><div style="display:flex;align-items:center;gap:12px">${avHtml(maDoAnimal(f.ani)[0],f.ani)}<h3 style="margin:0">${esc(f.ani)}${f.idade?' · '+esc(f.idade):''}</h3></div>
   ${C().agendas.map(a=>{const ult=f.bk.filter(b=>b.ag===a.id&&b.st!=='pedido'&&b.date<=hoje).sort((x,y)=>y.date.localeCompare(x.date))[0];
    return`<div class="step" style="margin-top:12px">${a.id==='banho'?'Último banho / tosquia':'Última visita ao consultório'}</div>`+(ult?`<div><b>${fmt(ult.date)}</b> · ${esc(nomeS(ult.s))}</div>`:'<div class="mut">Ainda sem visitas.</div>')+(a.id==='clinica'?histCli(nt):'')+(a.id==='banho'?nt.filter(n=>!n.tipo).map(n=>`<div class="bk" style="margin-top:6px"><div><b>${fmt(n.date)}</b><div>${esc(n.txt)}</div></div></div>`).join(''):'')}).join('')}
   ${maDoAnimal(f.ani).map(m=>`<div class="step" style="margin-top:12px">Os seus registos</div>${maBody(m)}`).join('')}
@@ -446,6 +447,16 @@ function tlCard(L){const hoje=iso(new Date());const it=[];const ult={};
 function tlSet(t){TLT=t;refresh()}
 
 /* ---------- OS MEUS ANIMAIS (registo do próprio tutor) ---------- */
+const FOTO_OK=f=>typeof f==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f)&&f.length<60000;
+function avHtml(rec,nome){const l=esc(String(nome||'?').charAt(0).toUpperCase());return`<label class="av" title="Mudar a foto"><input type="file" accept="image/*" hidden data-id="${rec?rec.id:''}" data-n="${esc(nome||'')}" onchange="maFoto(this)">${rec&&FOTO_OK(rec.foto)?`<img src="${rec.foto}" alt="">`:l}<b>+</b></label>`}
+function maFoto(inp){const f=inp.files&&inp.files[0];if(!f||!user)return;const id=inp.dataset.id,nome=inp.dataset.n;
+ if(!/^image\//.test(f.type)){toast('Escolha uma imagem.');return}
+ const img=new Image();const u=URL.createObjectURL(f);img.onerror=()=>{URL.revokeObjectURL(u);toast('Não foi possível ler a imagem.')};
+ img.onload=async()=>{URL.revokeObjectURL(u);const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');const m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);
+  let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>55000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}
+  if(!FOTO_OK(d)){toast('A imagem é demasiado grande.');return}
+  try{if(id)await updateDoc(doc(db,'meusAnimais',id),{foto:d});else{if((D.ma||[]).length>=15){toast('Chegou ao limite de animais.');return}await setDoc(doc(db,'meusAnimais',newId()),{email:user.email,ani:String(nome).slice(0,60),esp:'',raca:'',nasc:'',kg:'',regs:[],foto:d,created:Date.now()})}toast('Foto guardada.')}catch(e){fail(e)}};
+ img.src=u}
 const MA_T=['Vacina','Desparasitação interna','Desparasitação externa','Consulta','Outro'];
 const maNorm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 function maBody(a){const hoje=iso(new Date());const rg=(a.regs||[]).slice().sort((x,y)=>String(y.date).localeCompare(String(x.date)));const ult={};rg.forEach(r=>{if(!ult[r.tipo])ult[r.tipo]=r});
@@ -459,7 +470,7 @@ function maBody(a){const hoje=iso(new Date());const rg=(a.regs||[]).slice().sort
 function maDoAnimal(nome){const n=maNorm(nome);return(D.ma||[]).filter(m=>maNorm(m.ani)===n)}
 function maCard(nomesFicha){const L=(D.ma||[]).slice().sort((a,b)=>(a.created||0)-(b.created||0));
  const L2=L.filter(a=>!nomesFicha.has(maNorm(a.ani)));
- const one=a=>`<div class="card" style="margin:10px 0 0;background:#f7f9fb"><h3 style="margin:0">${esc(a.ani)}${a.esp?' · '+esc(a.esp):''}${a.raca?' · '+esc(a.raca):''}</h3><div class="small">${a.nasc?'Nascimento: '+fmt(a.nasc)+' ':''}${a.kg?'· '+esc(a.kg)+' kg':''}</div>${maBody(a)}<details style="margin-top:10px"><summary><b>Editar dados do animal</b></summary><div class="row" style="margin-top:8px"><input id="eN_${a.id}" value="${esc(a.ani)}" maxlength="60"><select id="eE_${a.id}">${['Cão','Gato','Outro'].map(o=>`<option${o===a.esp?' selected':''}>${o}</option>`).join('')}</select></div><div class="row" style="margin-top:6px"><input id="eR_${a.id}" value="${esc(a.raca||'')}" placeholder="Raça" maxlength="60"><input id="eK_${a.id}" value="${esc(a.kg||'')}" placeholder="Peso em kg" inputmode="decimal" maxlength="6"></div><div class="row" style="margin-top:6px"><div style="flex:1 1 100%"><label class="small">Data de nascimento</label><input type="date" id="eS_${a.id}" value="${esc(a.nasc||'')}"></div></div><div id="eM_${a.id}"></div><button class="btn sm" style="margin-top:8px" onclick="maUpd('${a.id}')">Guardar alterações</button></details><button class="btn sec sm" style="margin-top:10px" onclick="maDel('${a.id}')">Remover este animal</button></div>`;
+ const one=a=>`<div class="card" style="margin:10px 0 0;background:#f7f9fb"><div style="display:flex;align-items:center;gap:12px">${avHtml(a,a.ani)}<h3 style="margin:0">${esc(a.ani)}${a.esp?' · '+esc(a.esp):''}${a.raca?' · '+esc(a.raca):''}</h3></div><div class="small">${a.nasc?'Nascimento: '+fmt(a.nasc)+' ':''}${a.kg?'· '+esc(a.kg)+' kg':''}</div>${maBody(a)}<details style="margin-top:10px"><summary><b>Editar dados do animal</b></summary><div class="row" style="margin-top:8px"><input id="eN_${a.id}" value="${esc(a.ani)}" maxlength="60"><select id="eE_${a.id}">${['Cão','Gato','Outro'].map(o=>`<option${o===a.esp?' selected':''}>${o}</option>`).join('')}</select></div><div class="row" style="margin-top:6px"><input id="eR_${a.id}" value="${esc(a.raca||'')}" placeholder="Raça" maxlength="60"><input id="eK_${a.id}" value="${esc(a.kg||'')}" placeholder="Peso em kg" inputmode="decimal" maxlength="6"></div><div class="row" style="margin-top:6px"><div style="flex:1 1 100%"><label class="small">Data de nascimento</label><input type="date" id="eS_${a.id}" value="${esc(a.nasc||'')}"></div></div><div id="eM_${a.id}"></div><button class="btn sm" style="margin-top:8px" onclick="maUpd('${a.id}')">Guardar alterações</button></details><button class="btn sec sm" style="margin-top:10px" onclick="maDel('${a.id}')">Remover este animal</button></div>`;
  return`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Registados por mim</h3><div class="small" style="margin-bottom:6px">Registe os seus animais, as vacinas e as desparasitações e veja aqui as próximas datas. Estes dados são só seus.</div>
  ${L2.map(one).join('')}
  <details style="margin-top:12px"${L.length?'':' open'}><summary><b>Adicionar um animal</b></summary>
@@ -799,7 +810,8 @@ function criarFicha(){const n=$('nN').value.trim(),t=$('nTel').value.trim(),a=$(
  if(D.fichas[fk(t,a)]){$('nMsg').innerHTML='<div class="msg err">Já existe uma ficha com este telemóvel e este animal.</div>';return}
  const k=upsert(n,t,a,$('nP').value,$('nI').value.trim());abrirFicha(k)}
 function abrirFicha(k){tab('Fichas');const f=D.fichas[k];if(!f){toast('A ficha ainda está a ser criada. Tente de novo daqui a um segundo.');return}const vis=D.bk.filter(b=>fkOf(b)===k).sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.start-a.start);
- $('fOne').innerHTML=`<div class="card" id="fCard"><div class="row" style="align-items:end"><div><label>Nome do animal</label><input id="fiA" style="font-size:20px;font-weight:700" value="${esc(f.ani)}"></div><div><label>Telemóvel</label><input id="fiT" value="${esc(f.tel)}"></div><div style="flex:0 0 auto"><button class="btn sm" onclick="mudaIdent('${k}')">Guardar nome e telemóvel</button></div></div><div id="fiM"></div><h3 style="margin:12px 0 0">Cliente</h3>
+ const mpf=(D.maAll||[]).find(m=>f.email&&String(m.email).toLowerCase()===String(f.email).toLowerCase()&&maNorm(m.ani)===maNorm(f.ani)&&FOTO_OK(m.foto));
+ $('fOne').innerHTML=`<div class="card" id="fCard">${mpf?`<img src="${mpf.foto}" alt="" style="float:right;width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 1px 8px rgba(0,40,69,.25)">`:''}<div class="row" style="align-items:end"><div><label>Nome do animal</label><input id="fiA" style="font-size:20px;font-weight:700" value="${esc(f.ani)}"></div><div><label>Telemóvel</label><input id="fiT" value="${esc(f.tel)}"></div><div style="flex:0 0 auto"><button class="btn sm" onclick="mudaIdent('${k}')">Guardar nome e telemóvel</button></div></div><div id="fiM"></div><h3 style="margin:12px 0 0">Cliente</h3>
  ${(()=>{const dg=t=>String(t||'').replace(/\D/g,'');const o=Object.entries(D.fichas).filter(([k2,f2])=>k2!==k&&dg(f2.tel)===dg(f.tel));return`<div class="small" style="margin-top:6px"><b>Animais deste cliente:</b> ${o.map(([k2,f2])=>`<button class="btn sec sm" onclick="abrirFicha('${k2}')">${esc(f2.ani)}</button>`).join(' ')||'só este'} <span style="white-space:nowrap"><input id="fiNA" placeholder="Nome do novo animal" style="max-width:190px;display:inline-block"> <button class="btn sm" onclick="novoAnimal('${k}')">+ Adicionar animal</button></span></div>`})()}
  <div class="row"><div><label>Nome e apelido</label><input value="${esc(f.nome)}" onchange="setF('${k}','nome',this.value)"></div></div>
  <label>Email</label><input type="email" value="${esc(f.email||'')}" placeholder="Para o cliente ver as notas na app" onchange="setFichaEmail('${k}',this.value)">
@@ -832,7 +844,7 @@ function addNota(k){const f=D.fichas[k];const t=$('nT').value.trim();if(!t||!f)r
  if(dono&&!f.email)toast('Nota guardada, mas sem email do dono na ficha o cliente ainda não a vê.');abrirFicha(k)}
 function delNota(k,i){const f=D.fichas[k];if(!f||!confirm('Apagar esta nota?'))return;const n=f.notas.splice(i,1)[0];saveF(k);if(n&&n.id&&n.dono)deleteDoc(doc(db,'notasdono',n.id)).catch(()=>{});abrirFicha(k)}
 
-Object.assign(window,{ajustaForm,pfSave,atSet,maUpd,tlSet,maAdd,maReg,maDel,maDelReg,$,novoAnimal,nvNovoAni,mudaIdent,fToggle,fMaisVer,kgNum,nvKgSet,msKgSet,nvR0,msR0,nvPick,irBanho,abreM,msHoras,mudaServ,msOk,msClose,addE,rmE,verInst,setInt,rapido,marcaProx,delAviso,limpaAvisos,enviaLemb,lembFeito,renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
+Object.assign(window,{maFoto,ajustaForm,pfSave,atSet,maUpd,tlSet,maAdd,maReg,maDel,maDelReg,$,novoAnimal,nvNovoAni,mudaIdent,fToggle,fMaisVer,kgNum,nvKgSet,msKgSet,nvR0,msR0,nvPick,irBanho,abreM,msHoras,mudaServ,msOk,msClose,addE,rmE,verInst,setInt,rapido,marcaProx,delAviso,limpaAvisos,enviaLemb,lembFeito,renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
 renderServ();view(curView);renderHome();
 </script>
 </body>
