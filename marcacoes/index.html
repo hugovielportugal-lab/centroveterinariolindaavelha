@@ -541,7 +541,7 @@ function rAgenda0(){
  <div class="row" style="margin-top:8px"><button class="btn sec" onclick="verLivres()">Ver horas livres neste dia</button></div><div class="opts" id="mH" style="margin-top:8px"></div><div id="mMsg"></div></div>`}
 async function pedirCf(id,via){const b=D.bk.find(x=>x.id===id);if(!b||!okId(b))return;
  let n=String(b.tel||'').replace(/\D/g,'');if(n.length===9)n='351'+n;
- const msg=`Olá, ${b.nome||''}! Lembrete do Centro Veterinário Linda-a-Velha: ${b.ani||'o seu animal'} tem marcação ${fmt(b.date)} às ${toT(b.start)}.\n\nPara confirmar, basta responder SIM a esta mensagem.\n\nSe quiser, no nosso site pode ver as suas marcações e marcar novas consultas: ${location.origin+location.pathname}`;
+ const msg=`Olá, ${b.nome||''}! Lembrete do Centro Veterinário Linda-a-Velha: ${b.ani||'o seu animal'} tem marcação ${fmt(b.date)} às ${toT(b.start)}.\n\nPara confirmar, basta responder SIM a esta mensagem.\n\nSe quiser, no nosso site pode ver as suas marcações, o histórico do seu animal e marcar novas consultas: ${location.origin+location.pathname}`;
  try{await updateDoc(doc(db,'marcacoes',id),{cf:'pedida'})}catch(e){return fail(e)}
  if(appC[b.email]===true&&PUSH_URL&&via!=='wa'){try{const tk=await auth.currentUser.getIdToken();const r=await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({id})});if(r.ok)return toast('Aviso enviado para a app do cliente.')}catch(e){console.error(e)}toast('Não foi possível enviar o aviso pela app. A abrir o SMS.')}
  if(n.length<11)return toast('Pedido registado, mas o telemóvel não parece válido.');
