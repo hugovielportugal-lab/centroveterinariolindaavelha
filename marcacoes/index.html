@@ -210,7 +210,7 @@ async function pedirLink(purpose){
  const M=$('lgM_'+purpose);const em=($('lgE_'+purpose).value||'').trim().toLowerCase();
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){M.innerHTML='<div class="msg err">Escreva um email válido.</div>';return}
  M.innerHTML='<div class="mut">A enviar…</div>';
- try{await sendLink(em,purpose);M.innerHTML=`<div class="msg ok">Enviámos um link para <b>${esc(em)}</b>. Abra o email neste dispositivo e clique no link. Se não vir, procure no lixo eletrónico.</div>`}
+ try{await sendLink(em,purpose);M.innerHTML=`<div class="msg ok">Enviámos um link para <b>${esc(em)}</b>. Abra o email neste dispositivo e clique no link.<br><b>Não chegou?</b> Espere 1 a 2 minutos e veja na pasta <b>Spam / Lixo eletrónico</b>. Se estiver lá, marque «Não é spam» para os próximos chegarem à caixa de entrada.</div>`}
  catch(e){console.error(e);M.innerHTML='<div class="msg err">Não foi possível enviar o link. Tente daqui a pouco.</div>'}}
 const loginHtml=(purpose,txt)=>`<h2>${purpose==='adm'?'Gestão':'Área do cliente'}</h2><p class="mut">${txt}</p><label>O seu email</label><input id="lgE_${purpose}" type="email" autocomplete="email" value="${esc(localStorage.getItem('cvla_em')||'')}"><label>Palavra-passe</label><input id="lgP_${purpose}" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')entraPw('${purpose}')"><button class="btn" style="margin-top:10px" onclick="entraPw('${purpose}')">Entrar</button><div id="lgW_${purpose}"></div><div class="small" style="margin-top:16px;border-top:1px solid #dde;padding-top:12px"><b>Primeira vez, ou esqueceu a palavra-passe?</b> Enviamos um link para o seu email. Depois de entrar, escolhe uma palavra-passe nova.</div><button class="btn sec" style="margin-top:8px" onclick="pedirLink('${purpose}')">Enviar link por email</button><div id="lgM_${purpose}"></div>`
 async function entraPw(purpose){const M=$('lgW_'+purpose);const em=($('lgE_'+purpose).value||'').trim().toLowerCase(),pw=$('lgP_'+purpose).value;
@@ -323,7 +323,7 @@ async function confirmar(){
  $('bConf').disabled=true;
  try{
   if(!user){localStorage.setItem('cvla_pend',JSON.stringify({sel,f,ts:Date.now()}));await sendLink(f.em,'cli');
-   $('cMsg').innerHTML=`<div class="msg ok"><b>Falta só um passo.</b> Enviámos um link para <b>${esc(f.em)}</b>. Abra o email neste dispositivo e clique no link: a marcação fica concluída logo a seguir. Se não vir, procure no lixo eletrónico.</div>`;return}
+   $('cMsg').innerHTML=`<div class="msg ok"><b>Falta só um passo.</b> Enviámos um link para <b>${esc(f.em)}</b>. Abra o email neste dispositivo e clique no link: a marcação fica concluída logo a seguir.<br><b>Não chegou?</b> Espere 1 a 2 minutos e veja na pasta <b>Spam / Lixo eletrónico</b>. Se estiver lá, marque «Não é spam».</div>`;return}
   await doBook(sel,f)}
  catch(e){console.error(e);err('Não foi possível concluir. Tente outra vez.');localStorage.removeItem('cvla_pend')}
  finally{$('bConf').disabled=false}}
