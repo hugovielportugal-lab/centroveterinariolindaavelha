@@ -420,7 +420,8 @@ function renderArea(){
   h=L.map(f=>{const nt=f.nd.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   return`<div class="card"><div style="display:flex;align-items:center;gap:12px">${avHtml(maDoAnimal(f.ani)[0],f.ani)}<h3 style="margin:0">${esc(f.ani)}${f.idade?' · '+esc(f.idade):''}</h3></div>
   ${C().agendas.map(a=>{const ult=f.bk.filter(b=>b.ag===a.id&&b.st!=='pedido'&&b.date<=hoje).sort((x,y)=>y.date.localeCompare(x.date))[0];
-   return`<div class="step" style="margin-top:12px">${a.id==='banho'?'Último banho / tosquia':'Última visita ao consultório'}</div>`+(ult?`<div><b>${fmt(ult.date)}</b> · ${esc(nomeS(ult.s))}</div>`:'<div class="mut">Ainda sem visitas.</div>')+(a.id==='clinica'?histCli(nt):'')+(a.id==='banho'?nt.filter(n=>!n.tipo).map(n=>`<div class="bk" style="margin-top:6px"><div><b>${fmt(n.date)}</b><div>${esc(n.txt)}</div></div></div>`).join(''):'')}).join('')}
+   const nn=nt.filter(n=>(a.id==='banho'?!n.tipo:!!n.tipo)&&n.date<=hoje)[0];const U=ult&&(!nn||ult.date>=nn.date)?{date:ult.date,t:nomeS(ult.s)}:nn?{date:nn.date,t:a.id==='banho'?(nn.txt?'':'Banho / tosquia'):nn.tipo}:null;
+   return`<div class="step" style="margin-top:12px">${a.id==='banho'?'Último banho / tosquia':'Última visita ao consultório'}</div>`+(U?`<div><b>${fmt(U.date)}</b>${U.t?' · '+esc(U.t):''}</div>`:'<div class="mut">Ainda sem visitas.</div>')+(a.id==='clinica'?histCli(nt):'')+(a.id==='banho'?nt.filter(n=>!n.tipo).map(n=>`<div class="bk" style="margin-top:6px"><div><b>${fmt(n.date)}</b><div>${esc(n.txt)}</div></div></div>`).join(''):'')}).join('')}
   ${planoSaude(f.esp||(maDoAnimal(f.ani)[0]||{}).esp,f.nd.concat(...maDoAnimal(f.ani).map(m=>m.regs||[])))}
   ${maDoAnimal(f.ani).map(m=>`<div class="step" style="margin-top:12px">Registado por si</div>${maBody(m)}`).join('')}
   <button class="btn" style="margin-top:12px" onclick="marcarDaArea('${f.k}')">Nova marcação</button></div>`}).join('')+maCard(new Set(L.map(f=>maNorm(f.ani))))}
