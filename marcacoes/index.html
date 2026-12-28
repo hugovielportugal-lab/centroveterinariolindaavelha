@@ -239,7 +239,7 @@ onAuthStateChanged(auth,async u=>{
   if(isStaff)startStaff();else startClient()}
  authReady=true;hdr();view(curView);renderPromo();resumePending();if(u&&localStorage.getItem('cvla_pwask')==='1'){localStorage.removeItem('cvla_pwask');abrirPw()}});
 function mnRef(){const b=$('bMenu');if(!b)return;b.classList.toggle('hid',!isStaff);const m=$('mnu');m.classList.add('hid');
- const it=[[curView==='adm'?'Ver como cliente':'Gestão',"toggleAdm()"],...(curView!=='area'?[['Área do cliente',"view('area')"]]:[]),...(curView!=='cli'&&curView!=='adm'?[['Página inicial',"view('cli')"]]:[]),['Palavra-passe',"abrirPw()"],['Sair',"sair()"]];
+ const it=[...(curView!=='adm'?[['Voltar à gestão',"toggleAdm()"]]:[]),['Palavra-passe',"abrirPw()"],['Sair',"sair()"]];
  m.innerHTML=it.map(x=>`<button onclick="mnTg();${x[1]}">${x[0]}</button>`).join('');const sm=document.querySelector('header small');if(sm)sm.textContent=isStaff&&curView==='adm'?'Gestão':'Marcações'}
 function mnTg(e){if(e)e.stopPropagation();$('mnu').classList.toggle('hid')}
 document.addEventListener('click',e=>{const m=$('mnu');if(m&&!m.classList.contains('hid')&&!m.contains(e.target))m.classList.add('hid')});
