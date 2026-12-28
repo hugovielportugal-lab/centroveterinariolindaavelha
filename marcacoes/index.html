@@ -387,7 +387,7 @@ function renderArea(){
   ${C().agendas.map(a=>{const ult=f.bk.filter(b=>b.ag===a.id&&b.st!=='pedido'&&b.date<=hoje).sort((x,y)=>y.date.localeCompare(x.date))[0];
    return`<div class="step" style="margin-top:12px">${a.id==='banho'?'Último banho / tosquia':'Última visita ao consultório'}</div>`+(ult?`<div><b>${fmt(ult.date)}</b> · ${esc(nomeS(ult.s))}</div>`:'<div class="mut">Ainda sem visitas.</div>')+(a.id==='clinica'?histCli(nt):'')+(a.id==='banho'?nt.filter(n=>!n.tipo).map(n=>`<div class="bk" style="margin-top:6px"><div><b>${fmt(n.date)}</b><div>${esc(n.txt)}</div></div></div>`).join(''):'')}).join('')}
   ${maDoAnimal(f.ani).map(m=>`<div class="step" style="margin-top:12px">Os seus registos</div>${maBody(m)}`).join('')}
-  <button class="btn" style="margin-top:8px" onclick="marcarDaArea('${f.k}')">Nova marcação</button></div>`}).join(''):'<div class="card">Ainda não tem animais registados. Faça a sua primeira marcação em «Ver como cliente»/página inicial.</div>')
+  <button class="btn" style="margin-top:8px" onclick="marcarDaArea('${f.k}')">Nova marcação</button></div>`}).join(''):'<div class="card">Ainda não tem marcações no consultório. Para marcar uma consulta ou um banho, volte à página inicial. Pode também registar os seus animais aqui em baixo.</div>')
   +maCard(new Set(L.map(f=>maNorm(f.ani))))+appCard()+'<button class="btn sec sm" onclick="sair()">Sair</button>'}
 
 
