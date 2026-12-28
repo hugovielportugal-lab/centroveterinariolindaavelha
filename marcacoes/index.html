@@ -148,7 +148,7 @@ const DEF={cancelHoras:24,antecedenciaDias:1,maxDias:30,fechados:[],
 const $=id=>document.getElementById(id);
 let user=null,isStaff=false,role='',authReady=false,cfgReady=false,ocReady=false,fReady=false,cfgMissing=false;
 let curView=location.hash==='#gestao'?'adm':'cli',agSel='banho',curTab='Agenda',mv=null,ms=null,sel={};
-let D={cfg:structuredClone(DEF),oc:[],bk:[],fichas:{},not:[],nd:[],ma:[],pf:{},exc:{}};
+let D={cfg:structuredClone(DEF),oc:[],bk:[],fichas:{},not:[],nd:[],ma:[],pf:{},dc:{},exc:{}};
 let unsubs=[];const stop=()=>{unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]};
 let readyRes;const ready=new Promise(r=>readyRes=r);
 const chkReady=()=>{if(cfgReady&&ocReady)readyRes()};
@@ -234,7 +234,7 @@ if(isSignInWithEmailLink(auth,location.href)){
  history.replaceState(null,'',location.pathname)}
 
 onAuthStateChanged(auth,async u=>{
- stop();user=u;isStaff=false;role='';D.eq=[];D.bk=[];D.fichas={};D.not=[];D.nd=[];D.ma=[];D.pf={};fReady=false;
+ stop();user=u;isStaff=false;role='';D.eq=[];D.bk=[];D.fichas={};D.not=[];D.nd=[];D.ma=[];D.pf={};D.dc={};fReady=false;
  if(u){for(const [k,r] of [['a','admin'],['x','total'],['b','banho']]){try{await getDoc(doc(db,'staffping',k));role=r;break}catch(e){}}isStaff=!!role;if(isStaff&&curView==='cli'&&!stayCli)curView='adm';
   if(isStaff)startStaff();else startClient()}
  authReady=true;hdr();view(curView);renderPromo();resumePending();if(u&&localStorage.getItem('cvla_pwask')==='1'){localStorage.removeItem('cvla_pwask');abrirPw()}});
@@ -242,6 +242,7 @@ function hdr(){$('bAdm').style.display=(isStaff||curView==='adm')?'':'none';$('b
 function startClient(){
  unsubs.push(onSnapshot(query(collection(db,'marcacoes'),where('email','==',user.email)),s=>{D.bk=s.docs.map(d=>({...d.data(),id:d.id})).filter(okId);refresh()},fail));
  unsubs.push(onSnapshot(query(collection(db,'notasdono'),where('email','==',user.email)),s=>{D.nd=s.docs.map(d=>d.data());refresh()},fail));
+ unsubs.push(onSnapshot(doc(db,'dadoscli',user.email),s=>{D.dc=s.exists()?s.data():{};refresh()},e=>console.error(e)));
  unsubs.push(onSnapshot(doc(db,'perfis',user.email),s=>{D.pf=s.exists()?s.data():{};refresh()},e=>console.error(e)));
  unsubs.push(onSnapshot(query(collection(db,'meusAnimais'),where('email','==',user.email)),s=>{D.ma=s.docs.map(d=>({...d.data(),id:d.id}));refresh()},e=>console.error(e)))}
 function startStaff(){
@@ -405,12 +406,13 @@ function renderArea(){
   h=`<div class="card"><h3 style="margin-top:0">As suas marcações</h3>${fut.length?fut.map(x=>bkTxt(x[0],x[1])).join(''):'<div class="mut">Sem marcações futuras.</div>'}<button class="btn" style="margin-top:12px" onclick="view('cli');window.scrollTo(0,0)">Marcar consulta ou banho</button></div>
   <div class="card"><h3 style="margin-top:0">Centro Veterinário Linda-a-Velha</h3><div class="mut">Av. 25 de Abril de 1974, N14A<br>2795-226 Linda-a-Velha</div><a class="btn sec sm" style="display:inline-block;margin-top:10px;text-decoration:none" href="tel:+351910730466">Ligar ao consultório</a></div>`}
  else{
-  const f0=L[0]||{},pf=D.pf||{};const vn=f0.nome||pf.nome||'',vt=f0.tel||pf.tel||'',ln=!!f0.nome,lt=!!f0.tel;h=`<div class="card"><h3 style="margin-top:0">Os meus dados</h3>
-  <label>Nome</label><input id="pfN" value="${esc(vn)}"${ln?' disabled':''} maxlength="80" autocomplete="name" placeholder="O seu nome">
-  <label>Telemóvel</label><input id="pfT" value="${esc(vt)}"${lt?' disabled':''} maxlength="30" inputmode="tel" autocomplete="tel" placeholder="Ex.: 912 345 678">
+  const f0=L[0]||{},pf=D.pf||{},dc=D.dc||{};
+  const FD=[['nome','Nome completo',f0.nome,'name',80],['tel','Telemóvel',f0.tel,'tel',30],['morada','Morada',null,'street-address',150],['nif','NIF',null,'off',12]];let nl=0;
+  const cmp=FD.map(([k,l,fb,ac,mx])=>{const lk=dc[k]||fb||'';if(lk)nl++;return`<label>${l}</label><input id="pf_${k}" value="${esc(lk||pf[k]||'')}"${lk?' disabled':''} maxlength="${mx}" autocomplete="${ac}"${k==='tel'||k==='nif'?' inputmode="numeric"':''}>`}).join('');
+  h=`<div class="card"><h3 style="margin-top:0">Os meus dados</h3>${cmp}
   <label>Email</label><input value="${esc(user.email)}" disabled>
-  <div id="pfM"></div>${ln&&lt?'':'<button class="btn sm" style="margin-top:10px" onclick="pfSave()">Guardar os meus dados</button>'}
-  <div class="small" style="margin-top:8px">O email é o da sua conta e não se altera aqui.${ln||lt?' Os dados que vêm do consultório só o consultório os pode alterar: fale connosco se algo estiver errado.':''}</div></div>
+  <div id="pfM"></div>${nl===FD.length?'':'<button class="btn sm" style="margin-top:10px" onclick="pfSave()">Guardar os meus dados</button>'}
+  <div class="small" style="margin-top:8px">O email é o da sua conta e não se altera aqui.${nl?' Os dados que vêm do consultório (campos bloqueados) só o consultório os pode alterar: fale connosco se algo estiver errado.':''}</div></div>
   <div class="card"><h3 style="margin-top:0">Segurança</h3><div class="mut">Defina ou altere a palavra-passe para entrar sem precisar de receber um email.</div><button class="btn sm" style="margin-top:10px" onclick="abrirPw()">Definir / alterar palavra-passe</button></div>`+appCard()+`<button class="btn sec" style="margin-top:4px" onclick="sair()">Sair</button>`}
  $('aPanel').innerHTML=`<h2>Olá${nome?', '+esc(nome):''}</h2><div style="padding-bottom:84px">${h}</div><nav class="tabbar">${AT_T.map(t=>`<button class="${AT===t[0]?'on':''}" onclick="atSet('${t[0]}')">${t[2]}<span>${t[1]}</span></button>`).join('')}</nav>`}
 
@@ -457,9 +459,12 @@ async function maAdd(){const M=$('maM');const n=($('maN').value||'').trim().slic
  if((D.ma||[]).length>=15){M.innerHTML='<div class="msg err">Chegou ao limite de animais.</div>';return}
  const nasc=$('maNs').value||'';if(nasc&&(nasc>iso(new Date())||nasc<'1990-01-01')){M.innerHTML='<div class="msg err">Verifique a data de nascimento.</div>';return}
  try{await setDoc(doc(db,'meusAnimais',newId()),{email:user.email,ani:n,esp:$('maE').value,raca:($('maR').value||'').trim().slice(0,60),nasc,kg:String($('maK').value||'').replace(',','.').replace(/[^0-9.]/g,'').slice(0,6),regs:[],created:Date.now()});toast('Animal guardado.')}catch(e){fail(e)}}
-async function pfSave(){const M=$('pfM');const f0=Object.values(D.bk.filter(b=>b.email===user.email))[0]||{};const nome=f0.nome?(D.pf.nome||''):($('pfN').value||'').trim().slice(0,80),tel=f0.tel?(D.pf.tel||''):($('pfT').value||'').trim().slice(0,30);
- if(tel&&tel.replace(/\D/g,'').length<9){M.innerHTML='<div class="msg err">Verifique o telemóvel.</div>';return}
- try{await setDoc(doc(db,'perfis',user.email),{nome,tel});M.innerHTML='<div class="msg ok">Dados guardados.</div>'}catch(e){fail(e)}}
+async function pfSave(){const M=$('pfM');const dc=D.dc||{},pf=D.pf||{};const f0=D.bk.find(b=>b.email===user.email)||{};const fb={nome:f0.nome,tel:f0.tel};
+ const v=k=>{const e=$('pf_'+k);return(dc[k]||fb[k])?(pf[k]||''):(e.value||'').trim()};
+ const o={nome:v('nome').slice(0,80),tel:v('tel').slice(0,30),morada:v('morada').slice(0,150),nif:v('nif').replace(/\s/g,'').slice(0,12)};
+ if(o.tel&&o.tel.replace(/\D/g,'').length<9){M.innerHTML='<div class="msg err">Verifique o telemóvel.</div>';return}
+ if(o.nif&&!/^\d{9}$/.test(o.nif)){M.innerHTML='<div class="msg err">O NIF tem 9 números.</div>';return}
+ try{await setDoc(doc(db,'perfis',user.email),o);M.innerHTML='<div class="msg ok">Dados guardados.</div>'}catch(e){fail(e)}}
 async function maUpd(id){const M=$('eM_'+id);const n=($('eN_'+id).value||'').trim().slice(0,60);
  if(!n){M.innerHTML='<div class="msg err">Escreva o nome do animal.</div>';return}
  const nasc=$('eS_'+id).value||'';if(nasc&&(nasc>iso(new Date())||nasc<'1990-01-01')){M.innerHTML='<div class="msg err">Verifique a data de nascimento.</div>';return}
