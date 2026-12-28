@@ -11,7 +11,7 @@
 @font-face{font-family:Montserrat;font-weight:700;font-display:swap;src:url(montserrat-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:Montserrat;font-weight:800;font-display:swap;src:url(montserrat-latin-800-normal.woff2) format("woff2")}
 :root{--navy:#002845;--teal:#00949C;--tealD:#007a82;--bg:#f2f8f9;--line:#d9e6e8;--ink:#1a1a1a;--mut:#5d7482;--ok:#1b8a4b;--bad:#c0392b;--r:16px}
-*{box-sizing:border-box}html{background:#002845;overscroll-behavior-y:none}html,body{max-width:100%;overflow-x:hidden}body{min-height:100vh;min-height:100dvh}body{margin:0;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:16px}
+*{box-sizing:border-box}html{background:#002845}html,body{max-width:100%;overflow-x:hidden}body{min-height:100vh;min-height:100dvh}body{margin:0;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:16px}
 header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 2px 14px rgba(0,40,69,.25)}
 header .lg{display:flex;align-items:center;gap:12px;min-width:0;max-width:100%}header .lg>div{min-width:0}header .lg img{width:44px;height:44px;border-radius:50%;background:#fff}
 header b{font-size:16px;font-weight:800;display:block;line-height:1.2;overflow-wrap:anywhere}header small{display:block;color:#7fe0e5;font-weight:600;font-size:12px}
@@ -855,10 +855,11 @@ function delNota(k,i){const f=D.fichas[k];if(!f||!confirm('Apagar esta nota?'))r
 Object.assign(window,{tg,maFoto,ajustaForm,pfSave,atSet,maUpd,tlSet,maAdd,maReg,maDel,maDelReg,$,novoAnimal,nvNovoAni,mudaIdent,fToggle,fMaisVer,kgNum,nvKgSet,msKgSet,nvR0,msR0,nvPick,irBanho,abreM,msHoras,mudaServ,msOk,msClose,addE,rmE,verInst,setInt,rapido,marcaProx,delAviso,limpaAvisos,enviaLemb,lembFeito,renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
 renderServ();view(curView);renderHome();
 
-(function(){let y0=null,dy=0;const el=document.createElement('div');el.id='ptr';el.textContent='↓';document.body.appendChild(el);
- addEventListener('touchstart',e=>{y0=null;if(window.scrollY>0||e.touches.length!==1)return;if(e.target.closest&&e.target.closest('#sem,dialog,input,textarea,select'))return;if(document.querySelector('dialog[open]'))return;y0=e.touches[0].clientY;dy=0},{passive:true});
- addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0||window.scrollY>0){el.style.transform='translateY(0)';return}const d=Math.min(dy*.5,90);el.style.transform='translateY('+(d+70)+'px) rotate('+(d*4)+'deg)';el.textContent=d>=42?'↑':'↓'},{passive:true});
- addEventListener('touchend',()=>{if(y0===null)return;const ok=dy*.5>=42&&window.scrollY===0;y0=null;if(ok){el.classList.add('sp');el.textContent='⟳';setTimeout(()=>location.reload(),250)}else el.style.transform='translateY(0)'},{passive:true})})();
+(function(){let y0=null,dy=0;const top=()=>Math.max(window.scrollY||0,document.documentElement.scrollTop||0,document.body.scrollTop||0);const el=document.createElement('div');el.id='ptr';el.textContent='↓';document.body.appendChild(el);
+ document.addEventListener('touchstart',e=>{y0=null;if(top()>2||e.touches.length!==1)return;if(e.target.closest&&e.target.closest('#sem,dialog,input,textarea,select'))return;if(document.querySelector('dialog[open]'))return;y0=e.touches[0].clientY;dy=0},{passive:true});
+ document.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=4||top()>2){el.style.transform='translateY(0)';return}const d=Math.min(dy*.55,90);el.style.transform='translateY('+(d+70)+'px) rotate('+(d*4)+'deg)';el.textContent=d>=36?'↑':'↓'},{passive:true});
+ document.addEventListener('touchend',()=>{if(y0===null)return;const ok=dy*.55>=36&&top()<=2;y0=null;if(ok){el.classList.add('sp');el.textContent='⟳';setTimeout(()=>location.reload(),250)}else el.style.transform='translateY(0)'},{passive:true});
+ document.addEventListener('touchcancel',()=>{y0=null;el.style.transform='translateY(0)'},{passive:true})})();
 </script>
 </body>
 </html>
