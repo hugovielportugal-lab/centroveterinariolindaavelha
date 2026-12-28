@@ -95,10 +95,10 @@ dialog::backdrop{background:rgba(0,40,69,.5)}
 <div class="card hid" id="c3"><div class="step">3 · Dia</div><div id="aviso" class="msg ok hid" style="margin:0 0 10px">Um elemento da nossa equipa vai contactá-lo para confirmar a marcação.</div><div class="opts" id="oDia"></div></div>
 <div class="card hid" id="c4"><div class="step">4 · Hora</div><div class="opts" id="oHora"></div></div>
 <div class="card hid" id="c5"><div class="step">5 · Os seus dados</div>
-<label>O seu nome (primeiro e último)</label><input id="fNome" autocomplete="name" maxlength="80">
+<div id="fResumo" class="hid"></div><div id="fDados"><label>O seu nome (primeiro e último)</label><input id="fNome" autocomplete="name" maxlength="80">
 <label>Telemóvel</label><input id="fTel" inputmode="tel" autocomplete="tel" maxlength="30">
 <div id="fEmW"><label>O seu email</label><input id="fEm" type="email" autocomplete="email" maxlength="120"><div class="small">Enviamos-lhe um link para confirmar que é você. Só na primeira vez; depois fica com a sessão iniciada.</div></div>
-<label>Nome do animal</label><input id="fAni" maxlength="60"><label>Idade do animal</label><input id="fIda" placeholder="Ex.: 3 anos" maxlength="30"><label>O animal é</label><select id="fEsp"><option>Cão</option><option>Gato</option><option>Outro (exótico)</option></select>
+<label>Nome do animal</label><input id="fAni" maxlength="60"><label>Idade do animal</label><input id="fIda" placeholder="Ex.: 3 anos" maxlength="30"><label>O animal é</label><select id="fEsp"><option>Cão</option><option>Gato</option><option>Outro (exótico)</option></select></div>
 <label>Observações (opcional)</label><textarea id="fObs" rows="2" maxlength="300" placeholder="Ex.: nervoso, tem nós no pelo…"></textarea>
 <label style="font-weight:400"><input type="checkbox" id="fRgpd"> Aceito que o Centro Veterinário Linda-a-Velha guarde estes dados só para gerir esta marcação.</label>
 <div id="cMsg"></div>
@@ -298,10 +298,14 @@ async function cancelaMarc(id,muda){toast('A cancelar…');const b=D.bk.find(x=>
  const w=writeBatch(db);w.delete(doc(db,'marcacoes',id));blocks(b).forEach(o=>w.delete(doc(db,'ocupados',o.id)));
  w.set(doc(db,'avisos',newId()),{ag:b.ag,t:Date.now(),txt:`${muda?'MUDANÇA':'CANCELAMENTO'} pelo cliente: ${b.ani} (${b.nome}, ${b.tel}) · ${nomeS(b.s)} · ${fmt(b.date)} ${toT(b.start)}`.slice(0,380)});
  try{await w.commit();toast(muda?'Marcação cancelada. Escolha a nova hora.':'Marcação cancelada.');if(muda){pickPet(b.fk||'_novo');const e=$('oServ');if(e)e.scrollIntoView({behavior:'smooth'})}}catch(e){fail(e)}}
-function pickPet(k){const L=meusAnimais(),ult=L[L.length-1]||{};
+function pickPet(k){window.__editDados=0;const L=meusAnimais(),ult=L[L.length-1]||{};
  if(k==='_novo'){const A=acc();pre={n:ult.n||A.n||'',t:ult.t||A.t||'',a:'',ida:'',esp:'Cão',p:null}}else{const a=L.find(x=>x.k===k);if(!a)return;pre={n:a.n||'',t:a.t||'',a:a.ani||'',ida:a.ida||'',esp:a.esp||'Cão',p:a.p||null}}
  petSel=k;renderHome();if(sel.s){const uw=AG(sel.ag).usaPeso;if(uw&&pre.p)pickP(pre.p);if(!$('c5').classList.contains('hid'))aplicaPre()}}
-function aplicaPre(){if(!pre)return;$('fNome').value=pre.n;$('fTel').value=pre.t;$('fAni').value=pre.a;$('fIda').value=pre.ida;if([...$('fEsp').options].some(o=>o.value===pre.esp||o.text===pre.esp))$('fEsp').value=pre.esp}
+function ajustaForm(){const R=$('fResumo'),Dd=$('fDados');if(!R||!Dd)return;const n=$('fNome').value.trim(),t=$('fTel').value.trim(),a=$('fAni').value.trim();
+ const ok=!!user&&n.length>=2&&t.replace(/\D/g,'').length>=9&&a.length>=1&&!window.__editDados;
+ R.classList.toggle('hid',!ok);Dd.classList.toggle('hid',ok);
+ if(ok)R.innerHTML=`<div class="msg ok" style="margin:0 0 6px"><b>${esc(a)}</b>${$('fIda').value.trim()?' · '+esc($('fIda').value.trim()):''}<br>${esc(n)} · ${esc(t)}<br>${esc(user.email)}</div><button class="btn sec sm" onclick="window.__editDados=1;ajustaForm()">Alterar estes dados</button>`}
+function aplicaPre(){if(!pre)return;$('fNome').value=pre.n;$('fTel').value=pre.t;$('fAni').value=pre.a;$('fIda').value=pre.ida;if([...$('fEsp').options].some(o=>o.value===pre.esp||o.text===pre.esp))$('fEsp').value=pre.esp;ajustaForm()}
 function pickS(id){sel={s:id,ag:svc(id).ag};renderServ();['c3','c4','c5'].forEach(x=>$(x).classList.add('hid'));$('done').innerHTML='';
  const uw=AG(sel.ag).usaPeso;$('aviso').classList.toggle('hid',!AG(sel.ag).confirmar);$('bConf').textContent=AG(sel.ag).confirmar?'Pedir marcação':'Confirmar marcação';$('c2').classList.toggle('hid',!uw);$('durInfo').textContent='';
  if(uw){$('oPeso').innerHTML=C().pesos.map(p=>`<button class="opt" onclick="pickP('${p.id}')">${esc(p.nome)}</button>`).join('');if(pre&&pre.p&&C().pesos.some(p=>p.id===pre.p))pickP(pre.p)}else pickP(null)}
@@ -322,6 +326,7 @@ function pickH(t){sel.start=t;[...$('oHora').children].forEach(b=>b.classList.to
  if(user){const A=acc();if(!$('fNome').value)$('fNome').value=A.n;if(!$('fTel').value)$('fTel').value=A.t}
  if(!pre&&user){const L=meusAnimais();if(L.length===1)pickPet(L[0].k)}
  if(pre)aplicaPre();
+ ajustaForm();
  $('c5').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function formData(){return{n:$('fNome').value.trim(),t:$('fTel').value.trim(),a:$('fAni').value.trim(),ida:$('fIda').value.trim(),esp:$('fEsp').value,obs:$('fObs').value.trim(),em:(user?user.email:$('fEm').value.trim().toLowerCase())}}
 async function confirmar(){
@@ -826,7 +831,7 @@ function addNota(k){const f=D.fichas[k];const t=$('nT').value.trim();if(!t||!f)r
  if(dono&&!f.email)toast('Nota guardada, mas sem email do dono na ficha o cliente ainda não a vê.');abrirFicha(k)}
 function delNota(k,i){const f=D.fichas[k];if(!f||!confirm('Apagar esta nota?'))return;const n=f.notas.splice(i,1)[0];saveF(k);if(n&&n.id&&n.dono)deleteDoc(doc(db,'notasdono',n.id)).catch(()=>{});abrirFicha(k)}
 
-Object.assign(window,{pfSave,atSet,maUpd,tlSet,maAdd,maReg,maDel,maDelReg,$,novoAnimal,nvNovoAni,mudaIdent,fToggle,fMaisVer,kgNum,nvKgSet,msKgSet,nvR0,msR0,nvPick,irBanho,abreM,msHoras,mudaServ,msOk,msClose,addE,rmE,verInst,setInt,rapido,marcaProx,delAviso,limpaAvisos,enviaLemb,lembFeito,renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
+Object.assign(window,{ajustaForm,pfSave,atSet,maUpd,tlSet,maAdd,maReg,maDel,maDelReg,$,novoAnimal,nvNovoAni,mudaIdent,fToggle,fMaisVer,kgNum,nvKgSet,msKgSet,nvR0,msR0,nvPick,irBanho,abreM,msHoras,mudaServ,msOk,msClose,addE,rmE,verInst,setInt,rapido,marcaProx,delAviso,limpaAvisos,enviaLemb,lembFeito,renderPromo,promoOff,addFoto,delFoto,cancelaMarc,setCan,calClick,novaMarc,nvBusca,nvEsc,nvInfo,guardaNova,abrirLote,agSemMove,agDia,pickPet,instalar,ativaNotif,entraPw,abrirPw,guardaPw,pedirCf,confirmaCf,addEq,rmEq,view,toggleAdm,sair,pedirLink,pickS,pickP,pickD,pickH,confirmar,marcarDaArea,setAg,tab,conf,mover,mvHoras,mvClose,mvOk,canc,preencheM,verLivres,marcarM,setH,addF,rmF,setD,renS,setOnline,setStep,setEmailAg,setAnt,setMax,rFichas,criarFicha,abrirFicha,setF,setFichaEmail,addNota,delNota,agDateSet,agHoje});
 renderServ();view(curView);renderHome();
 </script>
 </body>
