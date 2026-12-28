@@ -278,7 +278,12 @@ function renderServ(){setTimeout(renderProx,0);
  $('oServ').innerHTML='<div class="tiles">'+C().agendas.map(a=>{if(BREVE.includes(a.id))return`<div class="gt">${esc(a.nome)}</div><div class="mut" style="grid-column:1/-1;padding:4px 0 10px">Brevemente</div>`;const l=C().servicos.filter(s=>s.ag===a.id&&s.online!==false);return l.length?`<div class="gt">${esc(a.nome)}</div>`+l.map(s=>`<button class="opt tile ${sel.s===s.id?'on':''}" onclick="pickS('${s.id}')"><svg viewBox="0 0 24 24">${icoOf(s.nome)}</svg>${esc(s.nome)}${!AG(a.id).usaPeso&&dur(s.id,'all')?`<small class="sdur">${dur(s.id,'all')} min</small>`:''}</button>`).join(''):''}).join('')+'</div>'}
 /* ---------- INÍCIO DO CLIENTE (animais) ---------- */
 let pre=null,petSel=null;
-function meusAnimais(){const an={};if(!user)return[];D.bk.filter(b=>b.email===user.email&&okId(b)).sort((a,b)=>String(a.created||0)-String(b.created||0)||a.date.localeCompare(b.date)).forEach(b=>{an[fkOf(b)]={k:fkOf(b),ani:b.ani,n:b.nome,t:b.tel,ida:b.idade,esp:b.esp,p:b.p}});return Object.values(an)}
+const idadeDe=n=>{if(!n)return'';const d=new Date(n+'T12:00'),h=new Date();let m=(h.getFullYear()-d.getFullYear())*12+h.getMonth()-d.getMonth();if(h.getDate()<d.getDate())m--;if(m<0)return'';if(m<12)return m+(m===1?' mês':' meses');const a=Math.floor(m/12);return a+(a===1?' ano':' anos')};
+function acc(){if(!user)return{n:'',t:''};const b=D.bk.filter(x=>x.email===user.email&&x.nome).sort((x,y)=>(y.created||0)-(x.created||0))[0]||{},dc=D.dc||{},pf=D.pf||{};return{n:dc.nome||b.nome||pf.nome||'',t:dc.tel||b.tel||pf.tel||''}}
+function meusAnimais(){const an={};if(!user)return[];const A=acc();D.bk.filter(b=>b.email===user.email&&okId(b)).sort((a,b)=>String(a.created||0)-String(b.created||0)||a.date.localeCompare(b.date)).forEach(b=>{an[fkOf(b)]={k:fkOf(b),ani:b.ani,n:b.nome,t:b.tel,ida:b.idade,esp:b.esp,p:b.p}});
+ const nomes=new Set(Object.values(an).map(a=>maNorm(a.ani)));
+ (D.ma||[]).slice().sort((a,b)=>(a.created||0)-(b.created||0)).forEach(m=>{if(nomes.has(maNorm(m.ani)))return;an['ma_'+m.id]={k:'ma_'+m.id,ani:m.ani,n:A.n,t:A.t,ida:idadeDe(m.nasc),esp:m.esp==='Outro'?'Outro (exótico)':(m.esp||'Cão'),p:null}});
+ return Object.values(an)}
 function renderHome(){const H=$('home');if(!user){H.classList.add('hid');$('hTit').textContent='Marque a sua visita';return}
  const L=meusAnimais(),hoje=iso(new Date());const nm=L.length&&L[L.length-1].n?String(L[L.length-1].n).split(' ')[0]:'';
  const prox=D.bk.filter(b=>b.email===user.email&&b.date>=hoje).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start)[0];
@@ -294,7 +299,7 @@ async function cancelaMarc(id,muda){toast('A cancelar…');const b=D.bk.find(x=>
  w.set(doc(db,'avisos',newId()),{ag:b.ag,t:Date.now(),txt:`${muda?'MUDANÇA':'CANCELAMENTO'} pelo cliente: ${b.ani} (${b.nome}, ${b.tel}) · ${nomeS(b.s)} · ${fmt(b.date)} ${toT(b.start)}`.slice(0,380)});
  try{await w.commit();toast(muda?'Marcação cancelada. Escolha a nova hora.':'Marcação cancelada.');if(muda){pickPet(b.fk||'_novo');const e=$('oServ');if(e)e.scrollIntoView({behavior:'smooth'})}}catch(e){fail(e)}}
 function pickPet(k){const L=meusAnimais(),ult=L[L.length-1]||{};
- if(k==='_novo')pre={n:ult.n||'',t:ult.t||'',a:'',ida:'',esp:'Cão',p:null};else{const a=L.find(x=>x.k===k);if(!a)return;pre={n:a.n||'',t:a.t||'',a:a.ani||'',ida:a.ida||'',esp:a.esp||'Cão',p:a.p||null}}
+ if(k==='_novo'){const A=acc();pre={n:ult.n||A.n||'',t:ult.t||A.t||'',a:'',ida:'',esp:'Cão',p:null}}else{const a=L.find(x=>x.k===k);if(!a)return;pre={n:a.n||'',t:a.t||'',a:a.ani||'',ida:a.ida||'',esp:a.esp||'Cão',p:a.p||null}}
  petSel=k;renderHome();if(sel.s){const uw=AG(sel.ag).usaPeso;if(uw&&pre.p)pickP(pre.p);if(!$('c5').classList.contains('hid'))aplicaPre()}}
 function aplicaPre(){if(!pre)return;$('fNome').value=pre.n;$('fTel').value=pre.t;$('fAni').value=pre.a;$('fIda').value=pre.ida;if([...$('fEsp').options].some(o=>o.value===pre.esp||o.text===pre.esp))$('fEsp').value=pre.esp}
 function pickS(id){sel={s:id,ag:svc(id).ag};renderServ();['c3','c4','c5'].forEach(x=>$(x).classList.add('hid'));$('done').innerHTML='';
@@ -314,6 +319,8 @@ function pickD(s){sel.date=s;
 function pickH(t){sel.start=t;[...$('oHora').children].forEach(b=>b.classList.toggle('on',+b.dataset.t===t));$('c5').classList.remove('hid');
  try{const m=JSON.parse(localStorage.getItem('cvla_cli')||'{}');if(!$('fNome').value){$('fNome').value=m.n||'';$('fTel').value=m.t||'';$('fAni').value=m.a||''}}catch(e){}
  if(user&&!$('fEm').value)$('fEm').value=user.email;
+ if(user){const A=acc();if(!$('fNome').value)$('fNome').value=A.n;if(!$('fTel').value)$('fTel').value=A.t}
+ if(!pre&&user){const L=meusAnimais();if(L.length===1)pickPet(L[0].k)}
  if(pre)aplicaPre();
  $('c5').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function formData(){return{n:$('fNome').value.trim(),t:$('fTel').value.trim(),a:$('fAni').value.trim(),ida:$('fIda').value.trim(),esp:$('fEsp').value,obs:$('fObs').value.trim(),em:(user?user.email:$('fEm').value.trim().toLowerCase())}}
