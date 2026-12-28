@@ -407,7 +407,7 @@ function renderArea(){
  let h='';
  if(AT==='tl'){
   const pd=fut.filter(x=>x[1].cf==='pedida'&&x[1].st!=='pedido');
-  h=pd.map(x=>`<div class="card">${bkTxt(x[0],x[1])}</div>`).join('')+((L.length||nMa)?tlCard(L):`<div class="card"><h3 style="margin-top:0">Bem-vindo${nome?', '+esc(nome):''}!</h3><div class="mut">Ainda não tem nada registado. Em «Animais» pode adicionar o seu animal e as vacinas. Para marcar uma consulta ou um banho, use «Consultório».</div><button class="btn" style="margin-top:12px" onclick="atSet('pets')">Adicionar um animal</button></div>`)}
+  h=aniHtml()+pd.map(x=>`<div class="card">${bkTxt(x[0],x[1])}</div>`).join('')+((L.length||nMa)?tlCard(L):`<div class="card"><h3 style="margin-top:0">Bem-vindo${nome?', '+esc(nome):''}!</h3><div class="mut">Ainda não tem nada registado. Em «Animais» pode adicionar o seu animal e as vacinas. Para marcar uma consulta ou um banho, use «Consultório».</div><button class="btn" style="margin-top:12px" onclick="atSet('pets')">Adicionar um animal</button></div>`)}
  else if(AT==='pets'){
   h=L.map(f=>{const nt=f.nd.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   return`<div class="card"><div style="display:flex;align-items:center;gap:12px">${avHtml(maDoAnimal(f.ani)[0],f.ani)}<h3 style="margin:0">${esc(f.ani)}${f.idade?' · '+esc(f.idade):''}</h3></div>
@@ -432,6 +432,13 @@ function renderArea(){
 
 /* ---------- TIMELINE (Feitos / Em atraso / Próximos) ---------- */
 let TLT='p';
+function aniHtml(){const t=new Date();t.setHours(12,0,0,0);let o='';
+ (D.ma||[]).forEach(m=>{if(!m.nasc)return;const p=String(m.nasc).split('-').map(Number);if(p.length<3||!p[0])return;
+  let d=new Date(t.getFullYear(),p[1]-1,p[2],12);if(d<t&&iso(d)!==iso(t))d=new Date(t.getFullYear()+1,p[1]-1,p[2],12);
+  const dias=Math.round((d-t)/864e5),anos=d.getFullYear()-p[0];if(dias<0||dias>7||anos<1)return;
+  const q=anos===1?'1 ano':anos+' anos';
+  o+=dias===0?`<div class="card" style="background:linear-gradient(135deg,#e6f7f8,#fff);text-align:center"><div style="font-size:40px">🎉🐾</div><h3 style="margin:6px 0">Parabéns, ${esc(m.ani)}!</h3><div class="mut">Hoje faz ${q}. A equipa do consultório deseja-lhe um dia muito feliz!</div></div>`:`<div class="card" style="text-align:center"><div style="font-size:28px">🎂</div><div><b>${esc(m.ani)}</b> faz ${q} ${dias===1?'amanhã':'dentro de '+dias+' dias'}.</div></div>`})
+ return o}
 function tlCard(L){const hoje=iso(new Date());const it=[];const ult={};
  const nota=(ani,tipo,date,txt,prox)=>{it.push({ani,tipo,date,txt,k:'f'});if(prox){const key=maNorm(ani)+'|'+tipo;if(!ult[key]||date>ult[key].date)ult[key]={ani,tipo,date,prox}}};
  L.forEach(f=>{f.bk.filter(b=>b.st!=='pedido'&&b.date<=hoje).forEach(b=>it.push({ani:f.ani,tipo:nomeS(b.s),date:b.date,txt:'',k:'f'}));
