@@ -445,12 +445,12 @@ function tlCard(L){const hoje=iso(new Date());const it=[];const ult={};
   f.bk.filter(b=>b.date>hoje||(b.date===hoje&&b.st!=='pedido')).forEach(b=>it.push({ani:f.ani,tipo:nomeS(b.s),date:b.date,txt:b.st==='pedido'?'A aguardar confirmação':'Marcação · '+toT(b.start),k:'p'}));
   f.nd.filter(n=>n.tipo).forEach(n=>nota(f.ani,n.tipo,n.date,n.txt,n.prox))});
  (D.ma||[]).forEach(a=>(a.regs||[]).forEach(r=>nota(a.ani,r.tipo,r.date,r.txt,r.prox)));
- Object.values(ult).forEach(u=>it.push({ani:u.ani,tipo:u.tipo,date:u.prox,txt:'Próxima data',k:u.prox<hoje?'a':'p'}));
+ Object.values(ult).forEach(u=>it.push({ani:u.ani,tipo:u.tipo,date:u.prox,txt:u.prox<hoje?'devia ter sido feita':'próxima dose',k:u.prox<hoje?'a':'p'}));
  const por=t=>it.filter(x=>x.k===t).sort((a,b)=>t==='f'?b.date.localeCompare(a.date):a.date.localeCompare(b.date));
  const T=[['f','Feitos'],['a','Em atraso'],['p','Próximos']];if(!T.some(t=>t[0]===TLT))TLT='p';
  const R=por(TLT);
  return`<div class="card"><h3 style="margin-top:0">Linha do tempo</h3><div class="row" style="gap:0;margin-bottom:8px">${T.map(t=>`<button class="btn ${TLT===t[0]?'':'sec'} sm" style="flex:1" onclick="tlSet('${t[0]}')">${t[1]}${por(t[0]).length?' ('+por(t[0]).length+')':''}</button>`).join('')}</div>`+
- (R.length?R.map(x=>`<div class="bk" style="margin-top:6px"><div><b>${fmt(x.date)}</b> · ${esc(x.ani)}<div>${esc(x.tipo)}${x.txt?' · '+esc(x.txt):''}</div></div></div>`).join(''):'<div class="mut">Nada aqui por agora.</div>')+'</div>'}
+ (R.length?R.map(x=>`<div class="bk" style="margin-top:6px"><div><b>${fmt(x.date)}${x.date.slice(0,4)!==hoje.slice(0,4)?'/'+x.date.slice(0,4):''}</b> · ${esc(x.ani)}<div>${esc(x.tipo)}${x.txt?' · '+esc(x.txt):''}</div></div></div>`).join(''):'<div class="mut">Nada aqui por agora.</div>')+'</div>'}
 function tlSet(t){TLT=t;refresh()}
 
 /* ---------- OS MEUS ANIMAIS (registo do próprio tutor) ---------- */
