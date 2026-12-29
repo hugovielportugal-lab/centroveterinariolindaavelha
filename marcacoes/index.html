@@ -182,7 +182,8 @@ const blocks=b=>{const st=AG(b.ag).step,o=[];for(let t=b.start;t<b.start+b.dur;t
 /* ---------- disponibilidade (usa só os blocos ocupados, sem dados pessoais) ---------- */
 function EX(ag,date){return((D.exc||{})[ag]||{})[date]||((C().excecoes||{})[ag]||{})[date]}
 function EXall(ag){return Object.assign({},(C().excecoes||{})[ag]||{},(D.exc||{})[ag]||{})}
-function janelas(ag,date){const ex=EX(ag,date);if(ex)return ex;if(C().fechados.includes(date))return[];return AG(ag).horario[new Date(date+'T12:00').getDay()]||[]}
+const FL=ag=>ag==='banho'&&Array.isArray(C().fechadosB)?C().fechadosB:C().fechados;
+function janelas(ag,date){const ex=EX(ag,date);if(ex)return ex;if(FL(ag).includes(date))return[];return AG(ag).horario[new Date(date+'T12:00').getDay()]||[]}
 const dLab=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
 function durOpts(sel){const l=[30,40,50,60,70,80,90,100,110,120,150,180,210,240];if(sel&&!l.includes(+sel))l.push(+sel);l.sort((a,b)=>a-b);return l.map(m=>`<option value="${m}" ${m===+sel?'selected':''}>${dLab(m)}</option>`).join('')}
 function okServ(ag,date,sv){if(!sv)return true;const l=((C().excServ||{})[ag]||{})[date];return !l||l.includes(sv)}
@@ -645,7 +646,7 @@ function calSem(){
  const nAm=listaAmanha().filter(b=>b.cf!=='ok').length;
  return`<div class="card">${nAm?`<button class="btn" style="width:100%;margin-bottom:12px" onclick="abrirLote()">Pedir confirmação aos ${nAm} de amanhã</button>`:''}<div class="row" style="justify-content:space-between;margin-bottom:10px"><div style="flex:0 0 auto"><b>Semana de ${fim(all[0])} a ${fim(all[6])}</b></div><div style="flex:0 0 auto;display:flex;gap:6px"><button class="btn sec sm" onclick="agSemMove(-7)">‹</button><button class="btn sec sm" onclick="agHoje()">Hoje</button><button class="btn sec sm" onclick="agSemMove(7)">›</button></div></div>
  <div id="sem"><div class="hc"><div style="position:relative;height:36px"></div><div style="position:relative;height:${H}px">${horas.map(m=>`<div style="top:${(m-t0)*PX}px">${String(m/60)}h</div>`).join('')}</div></div>
- ${dias.map(d=>{const s=iso(d),fechado=!EX(agSel,s)&&C().fechados.includes(s);const w=EX(agSel,s)||(fechado?[]:(A.horario[d.getDay()]||[]));
+ ${dias.map(d=>{const s=iso(d),fechado=!EX(agSel,s)&&FL(agSel).includes(s);const w=EX(agSel,s)||(fechado?[]:(A.horario[d.getDay()]||[]));
   return`<div class="col"><div class="cab ${s===agDate?'on':''} ${s===hoje?'hj':''}" onclick="agDia('${s}')">${DIAS[d.getDay()].slice(0,3)}<small>${fim(d)}${fechado?' · fechado':''}</small></div><div style="position:relative;height:${H}px;cursor:pointer" data-t0="${t0}" data-px="${PX}" data-date="${s}" onclick="calClick(event,'${s}')">
   ${w.map(j=>`<div class="jan" style="top:${(toMin(j[0])-t0)*PX}px;height:${(toMin(j[1])-toMin(j[0]))*PX}px"></div>`).join('')}${horas.map(m=>`<div class="ln" style="top:${(m-t0)*PX}px"></div>`).join('')}
   ${bw.filter(b=>b.date===s).map(b=>`<div class="cb ${b.st==='pedido'?'pd':b.cf==='ok'?'ok':''}" data-id="${b.id}" style="top:${(b.start-t0)*PX}px;height:${Math.max(24,b.dur*PX-2)}px" onclick="event.stopPropagation();abreM('${b.id}','${s}')"><b>${toT(b.start)} ${esc(b.ani)}${b.cf==='ok'?' ✔':b.cf==='pedida'?' 📨':''}</b>${esc(nomeS(b.s))}${b.kg?' · '+esc(b.kg)+' kg':''}${b.obs?'<br><i>'+esc(b.obs)+'</i>':''}</div>`).join('')}</div></div>`}).join('')}</div>
@@ -754,7 +755,7 @@ function rHorario(){
  <p class="small">Este dia fica aberto só com estas horas, mesmo que o dia da semana esteja fechado. Se já existir, é substituído.</p>
  <div class="opts" style="margin-top:8px">${Object.entries(EXall(agSel)).sort().map(([d,j])=>`<button class="opt" onclick="rmE('${d}')">${fmt(d)} · ${j.map(x=>x[0]+'–'+x[1]).join(' e ')} ✕</button>`).join('')||'<span class="mut">Nenhum.</span>'}</div></div>`;
  const fechCard=`<div class="card"><h3>Dias fechados (feriados, férias)</h3><div class="row"><input type="date" id="fD"><button class="btn sec sm" onclick="addF()">Fechar este dia</button></div>
- <div class="opts" style="margin-top:8px">${C().fechados.filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)).sort().map(f=>`<button class="opt" onclick="rmF('${f}')">${fmt(f)} ✕</button>`).join('')||'<span class="mut">Nenhum.</span>'}</div></div>`;
+ <div class="opts" style="margin-top:8px">${FL(agSel).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)).sort().map(f=>`<button class="opt" onclick="rmF('${f}')">${fmt(f)} ✕</button>`).join('')||'<span class="mut">Nenhum.</span>'}</div></div>`;
  $('tHorario').innerHTML=role==='banho'?exCard:semana+exCard+fechCard}
 function addE(){const d=$('eD').value;const P=[[$('eA').value,$('eZ').value],[$('eA2').value,$('eZ2').value]].filter(x=>x[0]&&x[1]&&x[0]<x[1]);if(!d||!P.length){toast('Escolha o dia e as horas (início antes do fim).');return}
  if(role==='banho'){const m=Object.assign({},D.exc[agSel]||{});m[d]=P;D.exc[agSel]=m;setDoc(doc(db,'excecoes',agSel),{m,v:Date.now()}).catch(fail);rHorario();toast('Dia aberto.');return}
@@ -762,8 +763,8 @@ function addE(){const d=$('eD').value;const P=[[$('eA').value,$('eZ').value],[$(
 function rmE(d){const c=C();if(c.excecoes&&c.excecoes[agSel]&&c.excecoes[agSel][d]){delete c.excecoes[agSel][d];save()}
  if(D.exc[agSel]&&D.exc[agSel][d]){const m=Object.assign({},D.exc[agSel]);delete m[d];D.exc[agSel]=m;setDoc(doc(db,'excecoes',agSel),{m,v:Date.now()}).catch(fail)}rHorario()}
 function setH(d,i,k,v){const H=AG(agSel).horario;const j=(H[d]=H[d]||[]);j[i]=j[i]||['',''];j[i][k]=v;H[d]=j.filter(x=>x&&x[0]&&x[1]);save()}
-function addF(){const v=$('fD').value;if(v&&!C().fechados.includes(v)){C().fechados.push(v);save();rHorario()}}
-function rmF(f){C().fechados=C().fechados.filter(x=>x!==f);save();rHorario()}
+function addF(){const v=$('fD').value;if(v&&!FL(agSel).includes(v)){FL(agSel).push(v);save();rHorario()}}
+function rmF(f){if(agSel==='banho'&&Array.isArray(C().fechadosB))C().fechadosB=C().fechadosB.filter(x=>x!==f);else C().fechados=C().fechados.filter(x=>x!==f);save();rHorario()}
 function rServicos(){const A=AG(agSel),L=C().servicos.filter(s=>s.ag===agSel);
  $('tServicos').innerHTML=A.usaPeso?`<div class="card"><h3>Tempo de cada serviço, por peso (em minutos)</h3><div style="overflow-x:auto"><table><tr><th>Serviço</th>${C().pesos.map(p=>`<th>${esc(p.nome)}</th>`).join('')}</tr>
  ${L.map(s=>`<tr><td><input style="width:150px" value="${esc(s.nome)}" onchange="renS('${s.id}',this.value)"></td>${C().pesos.map(p=>`<td><input type="number" step="15" min="15" value="${dur(s.id,p.id)}" onchange="setD('${s.id}','${p.id}',this.value)"></td>`).join('')}</tr>`).join('')}</table></div>
